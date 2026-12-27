@@ -34,6 +34,10 @@ export class AppUpdater {
       }
     });
 
+    // Fork builds carry a prerelease suffix (e.g. 1.0.104-h1); allow the updater
+    // to offer them from this fork's own release channel.
+    autoUpdater.allowPrerelease = true;
+
     // https://www.electron.build/configuration/nsis.html#portable
     autoUpdater.autoDownload = !process.env.PORTABLE_EXECUTABLE_DIR;
 
