@@ -135,6 +135,7 @@ import SettingsPricecheck from "../price-check/settings-price-check.vue";
 import SettingsItemcheck from "../item-check/settings-item-check.vue";
 import SettingsHelp from "./help.vue";
 import SettingsDebug from "./debug.vue";
+import SettingsAlactro from "./alactro-features.vue";
 import SettingsMaps from "../map-check/settings-maps.vue";
 import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
 import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
@@ -354,6 +355,7 @@ function menuByType(type?: string) {
         [SettingsGeneral],
         [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
         [SettingsLeveling],
+        [SettingsAlactro],
         [SettingsHelp, SettingsDebug, SettingsAbout],
       ];
   }

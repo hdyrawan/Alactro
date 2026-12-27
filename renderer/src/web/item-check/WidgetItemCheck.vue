@@ -6,6 +6,7 @@
     :inline-edit="false"
   >
     <template v-if="item">
+      <WaystoneRiskBadge v-if="showWaystoneRisk" :hits="waystoneHits" />
       <MapCheck v-if="isMapLike" :item="item" :config="config.maps" />
       <ItemInfo v-else :item="item" />
     </template>
@@ -68,6 +69,9 @@ import type { WidgetManager } from "../overlay/interfaces";
 import Widget from "../overlay/Widget.vue";
 import MapCheck from "../map-check/MapCheck.vue";
 import ItemInfo from "./ItemInfo.vue";
+import WaystoneRiskBadge from "../overlay/waystone-risk/WaystoneRiskBadge.vue";
+import { parseWaystoneRisks } from "../overlay/waystone-risk/parser";
+import { AppConfig } from "@/web/Config";
 
 const props = defineProps<{
   config: ItemCheckWidget;
@@ -124,4 +128,14 @@ const isMapLike = computed(() => {
     refName === "Expedition Logbook"
   );
 });
+
+const waystoneHits = computed(() =>
+  item.value ? parseWaystoneRisks(item.value.rawText) : [],
+);
+const showWaystoneRisk = computed(
+  () =>
+    AppConfig().features.waystoneRisk &&
+    isMapLike.value &&
+    waystoneHits.value.length > 0,
+);
 </script>

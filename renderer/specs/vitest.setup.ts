@@ -159,6 +159,12 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     tipsFrequency: TipsFrequency.Always,
     readClientLog: false,
     hideOverlayOnBlur: false,
+    features: {
+      waystoneRisk: true,
+      statPresets: true,
+      tradeToast: false,
+      merchantHelper: true,
+    },
   };
 
   mockConfig = { ...defaultConfig, ...overrides };

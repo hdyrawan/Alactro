@@ -157,10 +157,17 @@ export interface Config {
   alphas: Array<"library" | "beta-coe">;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean; // default to false, opt-in only
+  // Alactro modular feature toggles
+  features: {
+    waystoneRisk: boolean;
+    statPresets: boolean;
+    tradeToast: boolean;
+    merchantHelper: boolean;
+  };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 37,
+  configVersion: 38,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -233,6 +240,12 @@ export const defaultConfig = (): Config => ({
   alphas: [],
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false, // default to false, opt-in only
+  features: {
+    waystoneRisk: true,
+    statPresets: true,
+    tradeToast: false, // reads Client.txt; opt-in
+    merchantHelper: true,
+  },
 });
 
 function upgradeConfig(_config: Config): Config {
@@ -710,6 +723,12 @@ function upgradeConfig(_config: Config): Config {
     itemCheck.showItemCheck = true;
 
     config.configVersion = 37;
+  }
+
+  if (config.configVersion < 38) {
+    // Alactro: introduce modular feature toggles
+    (config as unknown as Config).features = defaultConfig().features;
+    config.configVersion = 38;
   }
 
   /* eslint-enable */

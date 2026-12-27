@@ -1,6 +1,17 @@
 <template>
   <div v-if="noUniqueSelection" class="layout-column min-h-0 p-4">
     <filter-name :filters="itemFilters" :item="item" />
+    <div v-if="statPresetsEnabled" class="mb-2">
+      <preset-picker :presets="buildPresets" v-model="selectedPresetId" />
+      <div v-if="priorityStats.length" class="mt-1 flex flex-wrap gap-1">
+        <span
+          v-for="s in priorityStats"
+          :key="s"
+          class="rounded bg-gray-900 px-1 text-xs text-yellow-400"
+          >{{ s }}</span
+        >
+      </div>
+    </div>
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
     <price-trend :item="item" :filters="itemFilters" />
@@ -37,6 +48,11 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
+    <merchant-helper
+      v-if="merchantHelperEnabled && doSearch && listingPrices.length"
+      :listing-prices="listingPrices"
+      class="mt-2"
+    />
     <div v-if="showSupportLinks" class="mt-auto border border-dashed p-2">
       <!-- <div class="mb-1">
         {{ t("Support development on") }}
@@ -89,6 +105,9 @@ import { createPresets } from "./filters/create-presets";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
+import PresetPicker from "./stat-presets/PresetPicker.vue";
+import MerchantHelper from "./merchant-helper/MerchantHelper.vue";
+import { listPresets, matchPresetStats } from "./stat-presets/logic";
 import Tip from "../help/Tip.vue";
 import {
   CATEGORY_TO_TRADE_ID,
@@ -118,6 +137,8 @@ export default defineComponent({
     StackValue,
     Tip,
     ItemCheckLinks,
+    PresetPicker,
+    MerchantHelper,
   },
   props: {
     item: {
@@ -150,7 +171,10 @@ export default defineComponent({
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     // TradeListing.vue OR TradeBulk.vue
-    const tradeService = ref<{ execSearch(): void } | null>(null);
+    const tradeService = ref<{
+      execSearch(): void;
+      listingPrices?: number[];
+    } | null>(null);
     // FiltersBlock.vue
     const filtersComponent = ref<ComponentPublicInstance>(null!);
 
@@ -331,6 +355,24 @@ export default defineComponent({
       { deep: true },
     );
 
+    // Alactro: stat-presets (build priority preview) + merchant-helper (floor price)
+    const statPresetsEnabled = computed(() => AppConfig().features.statPresets);
+    const merchantHelperEnabled = computed(
+      () => AppConfig().features.merchantHelper,
+    );
+    const buildPresets = listPresets();
+    const selectedPresetId = ref<string | null>(null);
+    const priorityStats = computed(() => {
+      const preset = buildPresets.find((p) => p.id === selectedPresetId.value);
+      if (!preset) return [] as string[];
+      const texts = itemStats.value.map((s) => s.text);
+      const flags = matchPresetStats(texts, preset);
+      return texts.filter((_, i) => flags[i]);
+    });
+    const listingPrices = computed<number[]>(
+      () => tradeService.value?.listingPrices ?? [],
+    );
+
     const { t } = useI18n();
 
     return {
@@ -345,6 +387,12 @@ export default defineComponent({
       noUniqueSelection,
       handleSearchMouseenter,
       showSupportLinks,
+      statPresetsEnabled,
+      merchantHelperEnabled,
+      buildPresets,
+      selectedPresetId,
+      priorityStats,
+      listingPrices,
       presets: computed(() =>
         presets.value.presets.map((preset) => ({
           id: preset.id,

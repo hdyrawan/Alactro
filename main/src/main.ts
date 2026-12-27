@@ -16,6 +16,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { ClientLogTailer } from "./client-log-tailer";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -72,6 +73,14 @@ let tray: AppTray;
     const _httpProxy = new HttpProxy(server, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
+    // Alactro trade-toast: read-only tail of Client.txt for incoming whispers.
+    const tradeTailer = new ClientLogTailer();
+    tradeTailer.onWhisper((w) => {
+      eventPipe.sendEventTo("broadcast", {
+        name: "MAIN->CLIENT::trade-whisper",
+        payload: w,
+      });
+    });
 
     if (process.env.VITE_DEV_SERVER_URL) {
       try {
@@ -118,6 +127,20 @@ let tray: AppTray;
             );
             shortcuts.updateDelay(cfg.initialDelay);
             gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
+            // Tail the same client log (read-only) for trade whispers.
+            if (cfg.readClientLog) {
+              const tailPath =
+                cfg.clientLog && cfg.clientLog.length
+                  ? cfg.clientLog
+                  : gameLogWatcher.actualPath;
+              if (tailPath) {
+                void tradeTailer.start(tailPath);
+              } else {
+                void tradeTailer.stop();
+              }
+            } else {
+              void tradeTailer.stop();
+            }
             gameConfig.readConfig(cfg.gameConfig ?? "");
             appUpdater.checkAtStartup();
             tray.overlayKey = cfg.overlayKey;

@@ -29,6 +29,26 @@
         right: 0;
       "
       >{{ logs }}</pre>
+    <div
+      v-if="tradeToastEnabled && tradeToastEntries.length"
+      class="pointer-events-none"
+      style="
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 997;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      "
+    >
+      <Toast
+        v-for="entry in tradeToastEntries"
+        :key="entry.id"
+        :whisper="entry.whisper"
+        @action="onTradeToastAction(entry)"
+      />
+    </div>
     <loading-animation />
     <div
       v-if="showEditingNotification"
@@ -77,6 +97,9 @@ import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { useClientLog } from "@/web/client-log/client-log";
 import DevWidget from "./DevWidget.vue";
+import Toast from "./trade-toast/Toast.vue";
+import { useTradeToast } from "./trade-toast/useTradeToast";
+import type { TradeToastEntry } from "./trade-toast/useTradeToast";
 
 type WMID = Widget["wmId"];
 
@@ -84,6 +107,7 @@ export default defineComponent({
   components: {
     LoadingAnimation,
     DevWidget,
+    Toast,
   },
   setup() {
     usePoeninja();
@@ -387,10 +411,29 @@ export default defineComponent({
       return text.slice(lfIndex + 1);
     }
 
+    // Alactro trade-toast: surface incoming trade whispers (read-only).
+    const { entries: tradeToastEntries, dismiss: dismissTradeToast } =
+      useTradeToast();
+    const tradeToastEnabled = computed(() => AppConfig().features.tradeToast);
+    function onTradeToastAction(entry: TradeToastEntry) {
+      // One safe, server-neutral action per click: copy an invite command to
+      // the clipboard for the player to paste. No input automation.
+      try {
+        void navigator.clipboard?.writeText(`/invite ${entry.whisper.player}`);
+      } catch {
+        /* clipboard unavailable; ignore */
+      }
+      dismissTradeToast(entry.id);
+    }
+
     const { t } = useI18n();
 
     return {
       t,
+      tradeToastEntries,
+      tradeToastEnabled,
+      onTradeToastAction,
+      dismissTradeToast,
       poePanelWidth,
       overlayBackground,
       widgets: computed(() => AppConfig().widgets),

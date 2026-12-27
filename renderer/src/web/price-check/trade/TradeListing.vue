@@ -245,6 +245,28 @@ export default defineComponent({
       execSearch: () => {
         search(props.filters, props.stats, props.item);
       },
+      // Alactro merchant-helper: price amounts of the dominant listing currency
+      listingPrices: computed<number[]>(() => {
+        const rows = groupedResults.value.filter(
+          (r) => !!r && Number.isFinite(r.priceAmount) && r.priceAmount > 0,
+        );
+        if (!rows.length) return [];
+        const counts = new Map<string, number>();
+        for (const r of rows) {
+          counts.set(r.priceCurrency, (counts.get(r.priceCurrency) ?? 0) + 1);
+        }
+        let topCur = rows[0].priceCurrency;
+        let topN = 0;
+        for (const [cur, n] of counts) {
+          if (n > topN) {
+            topN = n;
+            topCur = cur;
+          }
+        }
+        return rows
+          .filter((r) => r.priceCurrency === topCur)
+          .map((r) => r.priceAmount);
+      }),
       execFilterExaltDivine: () => {
         props.filters.trade.currency = "exalted_divine";
       },
