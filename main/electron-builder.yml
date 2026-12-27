@@ -1,7 +1,20 @@
 publish:
-  - "github"
+  - provider: github
+    owner: hdyrawan
+    repo: Exiled-Exchange-2
 productName: "Exiled Exchange 2"
 npmRebuild: false
+# Harden the Electron binary: deny Node-mode re-execution and NODE_OPTIONS /
+# --inspect injection, encrypt cookies at rest, and require app code to load
+# from the (integrity-checked) asar. Reduces abuse of the shipped binary as a
+# generic Node runtime on an already-compromised host.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
 toolsets:
   appimage: 1.0.3
 artifactBuildCompleted: "build/apprun-patch.test.mjs"
