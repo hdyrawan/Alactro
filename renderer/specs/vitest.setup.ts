@@ -164,6 +164,10 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       statPresets: true,
       tradeToast: false,
       merchantHelper: true,
+      suggestedValue: true,
+      currencyCalc: true,
+      regexGen: true,
+      savedSearches: true,
     },
   };
 

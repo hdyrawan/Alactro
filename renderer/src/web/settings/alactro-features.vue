@@ -14,13 +14,33 @@
           <span class="text-xs text-gray-500">(reads Client.txt)</span>
         </ui-checkbox>
         <ui-checkbox v-model="merchantHelper">Merchant Helper</ui-checkbox>
+        <ui-checkbox v-model="suggestedValue">Suggested Value</ui-checkbox>
+        <ui-checkbox v-model="currencyCalc">Currency Calculator</ui-checkbox>
+        <ui-checkbox v-model="regexGen">Regex Generator</ui-checkbox>
+        <ui-checkbox v-model="savedSearches">Saved Searches</ui-checkbox>
+      </div>
+
+      <div class="mt-4 border-t border-gray-800 pt-3">
+        <div class="mb-1 text-sm text-gray-400">Settings backup</div>
+        <button class="btn mb-2" @click="exportConfig">{{ copyLabel }}</button>
+        <textarea
+          v-model="importText"
+          class="mb-1 h-16 w-full rounded bg-gray-900 p-1 text-xs"
+          placeholder="Paste exported settings JSON, then Import"
+        ></textarea>
+        <div class="flex items-center gap-2">
+          <button class="btn" @click="importConfig">Import</button>
+          <span v-if="importError" class="text-xs text-red-400">{{
+            importError
+          }}</span>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, ref } from "vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp, configModelValue } from "./utils";
 
@@ -30,11 +50,52 @@ export default defineComponent({
   props: configProp(),
   setup(props) {
     const features = () => props.config.features;
+
+    const copyLabel = ref("Export to clipboard");
+    const importText = ref("");
+    const importError = ref("");
+
+    function exportConfig() {
+      try {
+        void navigator.clipboard?.writeText(
+          JSON.stringify(props.config, null, 2),
+        );
+        copyLabel.value = "Copied";
+        setTimeout(() => (copyLabel.value = "Export to clipboard"), 1500);
+      } catch {
+        copyLabel.value = "Clipboard unavailable";
+      }
+    }
+
+    function importConfig() {
+      importError.value = "";
+      try {
+        const parsed = JSON.parse(importText.value);
+        if (!parsed || typeof parsed !== "object") {
+          throw new Error("not an object");
+        }
+        // Merge into the settings clone; the Save button persists it.
+        Object.assign(props.config, parsed);
+        importText.value = "";
+      } catch {
+        importError.value = "Invalid settings JSON";
+      }
+    }
+
     return {
+      copyLabel,
+      importText,
+      importError,
+      exportConfig,
+      importConfig,
       waystoneRisk: configModelValue(features, "waystoneRisk"),
       statPresets: configModelValue(features, "statPresets"),
       tradeToast: configModelValue(features, "tradeToast"),
       merchantHelper: configModelValue(features, "merchantHelper"),
+      suggestedValue: configModelValue(features, "suggestedValue"),
+      currencyCalc: configModelValue(features, "currencyCalc"),
+      regexGen: configModelValue(features, "regexGen"),
+      savedSearches: configModelValue(features, "savedSearches"),
     };
   },
 });

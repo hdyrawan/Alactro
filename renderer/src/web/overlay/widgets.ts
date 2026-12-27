@@ -87,3 +87,7 @@ export interface NotepadWidget extends Widget {
   notepadBody: string;
   notepadSize: 0 | 1 | 2;
 }
+
+export interface CurrencyCalcWidget extends Widget {
+  anchor: Anchor;
+}

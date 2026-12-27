@@ -163,11 +163,15 @@ export interface Config {
     statPresets: boolean;
     tradeToast: boolean;
     merchantHelper: boolean;
+    suggestedValue: boolean;
+    currencyCalc: boolean;
+    regexGen: boolean;
+    savedSearches: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 38,
+  configVersion: 39,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -203,6 +207,21 @@ export const defaultConfig = (): Config => ({
     },
     {
       text: "/hideout @last",
+      hotkey: null,
+      send: true,
+    },
+    {
+      text: "/dnd",
+      hotkey: null,
+      send: true,
+    },
+    {
+      text: "/remaining",
+      hotkey: null,
+      send: true,
+    },
+    {
+      text: "/kick @last",
       hotkey: null,
       send: true,
     },
@@ -245,6 +264,10 @@ export const defaultConfig = (): Config => ({
     statPresets: true,
     tradeToast: false, // reads Client.txt; opt-in
     merchantHelper: true,
+    suggestedValue: true,
+    currencyCalc: true,
+    regexGen: true,
+    savedSearches: true,
   },
 });
 
@@ -729,6 +752,15 @@ function upgradeConfig(_config: Config): Config {
     // Alactro: introduce modular feature toggles
     (config as unknown as Config).features = defaultConfig().features;
     config.configVersion = 38;
+  }
+
+  if (config.configVersion < 39) {
+    // Alactro: add second-wave feature toggles, keeping any existing choices
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 39;
   }
 
   /* eslint-enable */

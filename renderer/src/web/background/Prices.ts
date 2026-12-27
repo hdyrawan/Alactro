@@ -140,6 +140,8 @@ export const usePoeninja = createGlobalState(() => {
    * core/div
    */
   const xchgRate = shallowRef<number | undefined>(undefined);
+  // currency id -> value in divine (for the currency calculator), divine itself = 1
+  const ratesByCurrency = shallowRef<Record<string, number>>({});
   /**
    * Current core currency
    */
@@ -210,6 +212,7 @@ export const usePoeninja = createGlobalState(() => {
 
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
+      ratesByCurrency.value = { ...divineRates, divine: 1 };
       const preferred = selectedCoreCurrency.value;
 
       if (divineRates && Object.values(divineRates).some((v) => v >= 10)) {
@@ -454,6 +457,7 @@ export const usePoeninja = createGlobalState(() => {
   return {
     xchgRate: readonly(xchgRate),
     xchgRateCurrency: readonly(selectedCoreCurrency),
+    ratesByCurrency: readonly(ratesByCurrency),
     findPriceByQuery,
     autoCurrency,
     queuePricesFetch,

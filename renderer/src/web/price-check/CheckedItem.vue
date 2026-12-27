@@ -48,10 +48,25 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
+    <suggested-value
+      v-if="suggestedValueEnabled && doSearch && listingPrices.length"
+      :listing-prices="listingPrices"
+      class="mt-2"
+    />
     <merchant-helper
       v-if="merchantHelperEnabled && doSearch && listingPrices.length"
       :listing-prices="listingPrices"
       class="mt-2"
+    />
+    <saved-searches
+      v-if="savedSearchesEnabled"
+      :searches="savedSearchList"
+      class="mt-2"
+      @save="saveCurrentSearch"
+      @open="openSaved"
+      @rerun="openSaved"
+      @delete="removeSaved"
+      @rename="renameSaved"
     />
     <div v-if="showSupportLinks" class="mt-auto border border-dashed p-2">
       <!-- <div class="mb-1">
@@ -107,6 +122,9 @@ import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
 import PresetPicker from "./stat-presets/PresetPicker.vue";
 import MerchantHelper from "./merchant-helper/MerchantHelper.vue";
+import SuggestedValue from "./suggested-value/SuggestedValue.vue";
+import SavedSearches from "./saved-searches/SavedSearches.vue";
+import { useSavedSearches } from "./saved-searches/persist";
 import { listPresets, matchPresetStats } from "./stat-presets/logic";
 import Tip from "../help/Tip.vue";
 import {
@@ -139,6 +157,8 @@ export default defineComponent({
     ItemCheckLinks,
     PresetPicker,
     MerchantHelper,
+    SuggestedValue,
+    SavedSearches,
   },
   props: {
     item: {
@@ -360,6 +380,27 @@ export default defineComponent({
     const merchantHelperEnabled = computed(
       () => AppConfig().features.merchantHelper,
     );
+    const suggestedValueEnabled = computed(
+      () => AppConfig().features.suggestedValue,
+    );
+    const savedSearchesEnabled = computed(
+      () => AppConfig().features.savedSearches,
+    );
+    const savedStore = useSavedSearches();
+    function makeTradeLink() {
+      return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;
+    }
+    function saveCurrentSearch() {
+      savedStore.add({
+        name: props.item.info.name || "Saved search",
+        league: itemFilters.value.trade.league,
+        url: makeTradeLink(),
+      });
+    }
+    function openSaved(id: string) {
+      const entry = savedStore.get(id);
+      if (entry?.url) window.open(entry.url);
+    }
     const buildPresets = listPresets();
     const selectedPresetId = ref<string | null>(null);
     const priorityStats = computed(() => {
@@ -389,6 +430,7 @@ export default defineComponent({
       showSupportLinks,
       statPresetsEnabled,
       merchantHelperEnabled,
+      suggestedValueEnabled,
       buildPresets,
       selectedPresetId,
       priorityStats,
@@ -402,9 +444,13 @@ export default defineComponent({
       selectPreset(id: string) {
         presets.value.active = id;
       },
-      makeTradeLink() {
-        return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;
-      },
+      makeTradeLink,
+      savedSearchesEnabled,
+      savedSearchList: computed(() => [...savedStore.list.value]),
+      saveCurrentSearch,
+      openSaved,
+      removeSaved: savedStore.remove,
+      renameSaved: savedStore.rename,
       showItemCheck: computed(() => widget.value.showItemCheck),
     };
   },

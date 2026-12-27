@@ -49,26 +49,30 @@
     <button class="btn mt-2" style="min-width: 6rem" @click="addEntry">
       {{ t("Add") }}
     </button>
+    <regex-gen v-if="regexGenEnabled" class="mt-3 border-t border-gray-700 pt-3" />
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import DndContainer from "vuedraggable";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import { configProp, configModelValue } from "../settings/utils.js";
 import type { StashSearchWidget } from "./widget.js";
+import { AppConfig } from "@/web/Config";
+import RegexGen from "./regex-gen/RegexGen.vue";
 
 export default defineComponent({
   name: "stash_search.name",
-  components: { DndContainer, HotkeyInput },
+  components: { DndContainer, HotkeyInput, RegexGen },
   props: configProp<StashSearchWidget>(),
   setup(props) {
     const { t } = useI18n();
 
     return {
       t,
+      regexGenEnabled: computed(() => AppConfig().features.regexGen),
       title: configModelValue(() => props.configWidget, "wmTitle"),
       entries: configModelValue(() => props.configWidget, "entries"),
       removeEntry(id: number) {
