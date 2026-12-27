@@ -3,6 +3,7 @@ import crypto from "crypto";
 import fs from "fs";
 import { app } from "electron";
 import type { Server } from "http";
+import { resolveWithin } from "./utils";
 
 export function addFileUploadRoutes(server: Server) {
   const uploadsPath = path.join(app.getPath("userData"), "apt-data", "files");
@@ -10,9 +11,12 @@ export function addFileUploadRoutes(server: Server) {
   server.addListener("request", (req, res) => {
     if (req.method !== "GET" || !req.url?.startsWith("/uploads/")) return;
 
-    fs.createReadStream(
-      path.join(uploadsPath, req.url.slice("/uploads/".length)),
-    ).pipe(res);
+    const absPath = resolveWithin(uploadsPath, req.url.slice("/uploads/".length));
+    if (!absPath) {
+      res.statusCode = 403;
+      return res.end();
+    }
+    fs.createReadStream(absPath).pipe(res);
   });
 
   server.addListener("request", (req, res) => {
@@ -27,7 +31,10 @@ export function addFileUploadRoutes(server: Server) {
     });
     req.once("end", () => {
       const hash = crypto.createHash("md5").update(contents).digest("hex");
-      const filename = `${hash}${path.extname(req.url!)}`;
+      // Derive the name from the content hash plus a sanitised extension, so the
+      // request URL can never influence the write path.
+      const ext = path.extname(req.url!).replace(/[^.0-9a-z]/gi, "");
+      const filename = `${hash}${ext}`;
 
       fs.mkdirSync(uploadsPath, { recursive: true });
       fs.writeFileSync(path.join(uploadsPath, filename), contents);

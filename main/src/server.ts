@@ -8,6 +8,7 @@ import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { ConfigStore } from "./host-files/ConfigStore";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
+import { resolveWithin } from "./host-files/utils";
 import type { AppUpdater } from "./AppUpdater";
 import type { Logger } from "./RemoteLogger";
 
@@ -27,6 +28,11 @@ if (!process.env.VITE_DEV_SERVER_URL) {
       return;
 
     const filePath = req.url === "/" ? "/index.html" : req.url!;
+    const absPath = resolveWithin(__dirname, filePath);
+    if (!absPath) {
+      res.statusCode = 403;
+      return res.end();
+    }
     switch (path.extname(filePath)) {
       case ".html":
         res.setHeader("content-type", "text/html");
@@ -42,7 +48,7 @@ if (!process.env.VITE_DEV_SERVER_URL) {
         break;
     }
 
-    fs.createReadStream(path.join(__dirname, filePath)).pipe(res);
+    fs.createReadStream(absPath).pipe(res);
   });
 }
 
@@ -78,9 +84,34 @@ export const eventPipe = {
   sendEventTo,
 };
 
+/**
+ * Only our own loopback-served page (overlay, "Open in Browser", dev server) or
+ * a non-browser client (no Origin header) may open the event channel. Any other
+ * origin — e.g. a website in the user's browser probing localhost — is rejected,
+ * so it cannot drive the privileged IPC bus.
+ */
+function isLoopbackOrigin(origin: string | undefined): boolean {
+  if (origin === undefined) return true;
+  let hostname: string;
+  try {
+    hostname = new URL(origin).hostname;
+  } catch {
+    return false;
+  }
+  return (
+    hostname === "127.0.0.1" ||
+    hostname === "localhost" ||
+    hostname === "[::1]" ||
+    hostname === "::1"
+  );
+}
+
 server.on("upgrade", (req, socket, head) => {
   if (req.url !== "/events") {
     return req.destroy();
+  }
+  if (!isLoopbackOrigin(req.headers.origin)) {
+    return socket.destroy();
   }
   websocketServer.handleUpgrade(req, socket, head, (ws) => {
     websocketServer.emit("connection", ws, req);
