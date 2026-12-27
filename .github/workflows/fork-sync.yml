@@ -1,0 +1,77 @@
+name: Sync upstream
+
+# Keeps our `fork` branch up to date with Kvan7/Exiled-Exchange-2 by replaying
+# our commits (security patches + features) on top of the latest upstream.
+# Runs daily and on demand. On a rebase conflict it does NOT push; it opens an
+# issue so a human resolves it. Our release workflow then builds from `fork`.
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # daily 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: fork-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork branch (full history)
+        uses: actions/checkout@v4
+        with:
+          ref: fork
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git
+        run: |
+          git config user.name "fork-sync[bot]"
+          git config user.email "actions@github.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/Kvan7/Exiled-Exchange-2
+          git fetch --no-tags upstream master
+
+      - name: Rebase our commits onto upstream/master
+        id: rebase
+        run: |
+          if git rebase upstream/master; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          else
+            git rebase --abort || true
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push updated fork branch
+        if: steps.rebase.outputs.conflict == 'false'
+        run: git push --force-with-lease origin fork
+
+      - name: Open issue on conflict
+        if: steps.rebase.outputs.conflict == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          upstream_sha="$(git rev-parse --short upstream/master)"
+          title="Upstream sync needs manual rebase (upstream @ ${upstream_sha})"
+          # avoid duplicate issues
+          if gh issue list --state open --search "in:title Upstream sync needs manual rebase" | grep -q .; then
+            echo "Conflict issue already open, skipping."
+            exit 0
+          fi
+          gh issue create --title "$title" --body \
+            "The scheduled rebase of \`fork\` onto \`upstream/master\` (${upstream_sha}) hit a conflict. Resolve locally:
+
+          \`\`\`
+          git fetch upstream
+          git checkout fork
+          git rebase upstream/master
+          # fix conflicts, then
+          git push --force-with-lease origin fork
+          \`\`\`"
