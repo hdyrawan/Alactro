@@ -2,7 +2,8 @@ publish:
   - provider: github
     owner: hdyrawan
     repo: Exiled-Exchange-2
-productName: "Exiled Exchange 2"
+productName: "Alactro"
+appId: "dev.hdyrawan.alactro"
 npmRebuild: false
 # Harden the Electron binary: deny Node-mode re-execution and NODE_OPTIONS /
 # --inspect injection, encrypt cookies at rest, and require app code to load

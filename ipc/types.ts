@@ -95,7 +95,8 @@ export type IpcEvent =
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
-  | IpcReparseLog;
+  | IpcReparseLog
+  | IpcTradeWhisper;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -209,6 +210,25 @@ type IpcGameLog = Event<
 >;
 
 type IpcReparseLog = Event<"CLIENT->MAIN::re-parse-log">;
+
+/**
+ * An incoming/outgoing trade whisper parsed read-only from the game Client.txt
+ * by the main-process tailer. Shared contract between `main/src/client-log-tailer.ts`
+ * and the renderer trade-toast widget. Read-only: never derived from or driving
+ * game memory/input automation.
+ */
+export interface TradeWhisper {
+  direction: "incoming" | "outgoing";
+  ts: number;
+  player: string;
+  item: string;
+  price?: { amount: number; currency: string };
+  league?: string;
+  stash?: { tab: string; left: number; top: number };
+  raw: string;
+}
+
+type IpcTradeWhisper = Event<"MAIN->CLIENT::trade-whisper", TradeWhisper>;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 
