@@ -54,7 +54,7 @@ export class AppTray {
       {
         label: "Open config folder",
         click: () => {
-          shell.openPath(path.join(app.getPath("userData"), "apt-data"));
+          shell.openPath(path.join(app.getPath("userData"), "alactro-data"));
         },
       },
       {

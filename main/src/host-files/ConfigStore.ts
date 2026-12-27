@@ -7,7 +7,7 @@ export class ConfigStore {
   private isTmpFile = false;
   private cfgPath = path.join(
     app.getPath("userData"),
-    "apt-data",
+    "alactro-data",
     "config.json",
   );
 

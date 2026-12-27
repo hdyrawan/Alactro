@@ -7,7 +7,7 @@ import { app } from "electron";
 import path from "path";
 
 export class OcrWorker {
-  private binDir = path.join(app.getPath("userData"), "apt-data/cv-ocr");
+  private binDir = path.join(app.getPath("userData"), "alactro-data/cv-ocr");
   private api: Comlink.Remote<WorkerAPI>;
   private lang = "";
 

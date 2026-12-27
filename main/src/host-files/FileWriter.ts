@@ -13,7 +13,7 @@ export class FileWriter {
   // NOTE: not just for csv now, but keeping for back combat
   private defaultUploadsPath = path.join(
     app.getPath("userData"),
-    "apt-data",
+    "alactro-data",
     "csv-data",
   );
 

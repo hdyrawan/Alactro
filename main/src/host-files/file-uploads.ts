@@ -6,7 +6,7 @@ import type { Server } from "http";
 import { resolveWithin } from "./utils";
 
 export function addFileUploadRoutes(server: Server) {
-  const uploadsPath = path.join(app.getPath("userData"), "apt-data", "files");
+  const uploadsPath = path.join(app.getPath("userData"), "alactro-data", "files");
 
   server.addListener("request", (req, res) => {
     if (req.method !== "GET" || !req.url?.startsWith("/uploads/")) return;
