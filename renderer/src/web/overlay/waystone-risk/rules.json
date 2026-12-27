@@ -1,0 +1,79 @@
+[
+  {
+    "id": "physical-reflect",
+    "label": "Physical Reflect",
+    "pattern": "reflect\\b.*\\bphysical damage",
+    "severity": "high",
+    "note": "Monsters reflect physical damage. Can one-shot high-DPS physical attack and crit builds."
+  },
+  {
+    "id": "elemental-reflect",
+    "label": "Elemental Reflect",
+    "pattern": "reflect\\b.*\\belemental damage",
+    "severity": "high",
+    "note": "Monsters reflect elemental damage. Lethal for fire/cold/lightning and high-crit builds."
+  },
+  {
+    "id": "less-recovery-rate",
+    "label": "Reduced Life/ES Recovery Rate",
+    "pattern": "(reduced|less)\\b.*recovery rate of (life|life and energy shield|energy shield)",
+    "severity": "high",
+    "note": "Players recover life and energy shield far slower. Sustain builds and leech/regen can be crippled."
+  },
+  {
+    "id": "no-regeneration",
+    "label": "No Life/ES Regeneration",
+    "pattern": "cannot (regenerate|recover) (life|mana|life, mana|energy shield)",
+    "severity": "high",
+    "note": "Players cannot regenerate. Regeneration-based sustain is disabled for the whole map."
+  },
+  {
+    "id": "less-maximum-es",
+    "label": "Reduced Maximum Energy Shield",
+    "pattern": "(reduced|less)\\b.*maximum (energy shield|life and energy shield)",
+    "severity": "high",
+    "note": "Players have less maximum energy shield. Shrinks the effective health pool of CI/ES builds."
+  },
+  {
+    "id": "less-maximum-life",
+    "label": "Reduced Maximum Life",
+    "pattern": "(reduced|less)\\b.*maximum life\\b",
+    "severity": "high",
+    "note": "Players have less maximum life. Directly lowers the survivable hit threshold."
+  },
+  {
+    "id": "monsters-extra-damage-as",
+    "label": "Monsters Deal Extra Damage As",
+    "pattern": "monsters deal\\b.*damage as extra (fire|cold|lightning|chaos|physical)",
+    "severity": "medium",
+    "note": "Monsters add a second damage type on hit. Punishes one-sided resistance profiles."
+  },
+  {
+    "id": "increased-monster-damage",
+    "label": "Increased Monster Damage",
+    "pattern": "increased monster damage\\b",
+    "severity": "medium",
+    "note": "Monsters deal flat increased damage. Raises every incoming hit across the map."
+  },
+  {
+    "id": "players-take-increased-damage",
+    "label": "Players Take Increased Damage",
+    "pattern": "players take\\b.*increased\\b.*damage",
+    "severity": "medium",
+    "note": "Players take increased damage. Compounds with monster damage and area hazards."
+  },
+  {
+    "id": "minion-penalty",
+    "label": "Minion Damage/Life Penalty",
+    "pattern": "(players'? )?minions (deal|have)\\b.*(reduced|less)\\b.*(damage|life)",
+    "severity": "medium",
+    "note": "Your minions deal less damage or have less life. Hurts minion/summoner builds specifically."
+  },
+  {
+    "id": "extra-area-damage",
+    "label": "Increased Monster Area Damage",
+    "pattern": "increased monster\\b.*area of effect|monsters have\\b.*increased area of effect",
+    "severity": "medium",
+    "note": "Monster area of effect is enlarged. Ground hazards and AoE hits are harder to dodge."
+  }
+]

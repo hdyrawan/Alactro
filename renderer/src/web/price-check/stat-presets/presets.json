@@ -1,0 +1,26 @@
+[
+  {
+    "id": "minion-spirit-es",
+    "name": "Minion / Spirit / ES",
+    "matchers": [
+      { "keywords": ["minion damage"], "weight": 5 },
+      { "keywords": ["minion"], "weight": 3 },
+      { "keywords": ["spirit"], "weight": 4 },
+      { "keywords": ["maximum energy shield"], "weight": 4 },
+      { "keywords": ["energy shield"], "weight": 2 },
+      { "keywords": ["cast speed"], "weight": 2 }
+    ]
+  },
+  {
+    "id": "ci-hybrid",
+    "name": "CI Hybrid",
+    "matchers": [
+      { "keywords": ["maximum energy shield"], "weight": 5 },
+      { "keywords": ["energy shield"], "weight": 3 },
+      { "keywords": ["chaos resistance"], "weight": 4 },
+      { "keywords": ["intelligence"], "weight": 3 },
+      { "keywords": ["spell"], "weight": 2 },
+      { "keywords": ["mana"], "weight": 2 }
+    ]
+  }
+]
