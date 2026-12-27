@@ -1,0 +1,87 @@
+[
+  {
+    "category": "Currency",
+    "label": "Exalted Orbs",
+    "pattern": "xalted",
+    "note": "Matches Exalted Orb stacks."
+  },
+  {
+    "category": "Currency",
+    "label": "Divine Orbs",
+    "pattern": "ivine",
+    "note": "Matches Divine Orb stacks."
+  },
+  {
+    "category": "Currency",
+    "label": "High-value currency",
+    "pattern": "xalt|ivine|irror",
+    "note": "Exalted, Divine or Mirror in one search."
+  },
+  {
+    "category": "Currency",
+    "label": "Any Orb",
+    "pattern": "Orb"
+  },
+  {
+    "category": "Quality",
+    "label": "Any Quality",
+    "pattern": "ualit",
+    "note": "Matches the word Quality on gear and gems."
+  },
+  {
+    "category": "Quality",
+    "label": "20% Quality",
+    "pattern": "20% Q",
+    "note": "Max-quality items and gems."
+  },
+  {
+    "category": "Resistances",
+    "label": "Any Resistance",
+    "pattern": "esista"
+  },
+  {
+    "category": "Resistances",
+    "label": "Elemental Resistances",
+    "pattern": "Fire R|Cold R|htning R",
+    "note": "Fire, Cold or Lightning resistance rolls."
+  },
+  {
+    "category": "Resistances",
+    "label": "All Elemental Res",
+    "pattern": "ll Eleme",
+    "note": "Matches 'to all Elemental Resistances'."
+  },
+  {
+    "category": "Sockets",
+    "label": "Has Sockets",
+    "pattern": "Socket"
+  },
+  {
+    "category": "Sockets",
+    "label": "Rune / Soul Core slotted",
+    "pattern": "Rune|Soul Core",
+    "note": "Items carrying a rune or soul core."
+  },
+  {
+    "category": "Waystones",
+    "label": "Waystones",
+    "pattern": "aystone"
+  },
+  {
+    "category": "Waystones",
+    "label": "Waystone Tier 15",
+    "pattern": "Tier 15",
+    "note": "Top-tier maps only."
+  },
+  {
+    "category": "Gems",
+    "label": "Uncut Gems",
+    "pattern": "Uncut"
+  },
+  {
+    "category": "Gems",
+    "label": "Level 20 Gem",
+    "pattern": "vel 20",
+    "note": "Matches 'Level 20'."
+  }
+]
