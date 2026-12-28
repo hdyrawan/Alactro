@@ -21,8 +21,9 @@ filter and Path of Building, which have their own **Settings → Loot Filter** a
 | **Death Recap** | overlay widget | **Off** | Turn on in Settings → Alactro. After a death, shows the cause, zone and level, read from the game's `Client.txt` log. |
 | **Campaign Notes** | overlay widget | **Off** | Turn on in Settings → Alactro. During the campaign it follows your zone/level and shows the relevant zone note and gem reminders. |
 | **Session Analytics** | overlay widget | **Off** | Turn on in Settings → Alactro. Tracks maps run this session, time per map and maps/hour (town trips excluded), from the log. |
+| **Map Notes** | overlay widget | **Off** | Turn on in Settings → Alactro. Write your own note for an area (a map, a hideout, a boss arena); when you next enter that area, the overlay shows your note. It follows the area you are in from the `Client.txt` log and stores only the text you type. No built-in map or mod data. |
 
-The three **Off**-by-default features read your local `Client.txt` game log; they are opt-in for that
+The four **Off**-by-default features read your local `Client.txt` game log; they are opt-in for that
 reason. Everything here is read-only: the overlay never automates the game or sends input.
 
 ### Why some widgets aren't visible yet
