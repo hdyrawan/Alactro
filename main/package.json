@@ -1,6 +1,6 @@
 {
   "name": "alactro",
-  "version": "1.0.104-h2",
+  "version": "1.0.104-h3",
   "private": true,
   "scripts": {
     "dev": "node build/script.mjs",
