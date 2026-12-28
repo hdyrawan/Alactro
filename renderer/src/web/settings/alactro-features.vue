@@ -19,6 +19,8 @@
         <ui-checkbox v-model="regexGen">Regex Generator</ui-checkbox>
         <ui-checkbox v-model="savedSearches">Saved Searches</ui-checkbox>
         <ui-checkbox v-model="netWorth">Character Value (reads your characters)</ui-checkbox>
+        <ui-checkbox v-model="rateMeter">Trade Budget Meter</ui-checkbox>
+        <ui-checkbox v-model="deathRecap">Death Recap (reads Client.txt)</ui-checkbox>
       </div>
 
       <div class="mt-4 border-t border-gray-800 pt-3">
@@ -115,6 +117,8 @@ export default defineComponent({
       regexGen: configModelValue(features, "regexGen"),
       savedSearches: configModelValue(features, "savedSearches"),
       netWorth: configModelValue(features, "netWorth"),
+      rateMeter: configModelValue(features, "rateMeter"),
+      deathRecap: configModelValue(features, "deathRecap"),
     };
   },
 });

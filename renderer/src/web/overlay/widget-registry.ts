@@ -14,6 +14,8 @@ import WidgetNotepad from "../notepad/WidgetNotepad.vue";
 import WidgetLibrary from "../library/WidgetLibrary.vue";
 import WidgetCurrencyCalc from "./currency-calc/WidgetCurrencyCalc.vue";
 import WidgetNetWorth from "./net-worth/WidgetNetWorth.vue";
+import WidgetRateMeter from "./rate-meter/WidgetRateMeter.vue";
+import WidgetDeathRecap from "./death-recap/WidgetDeathRecap.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
 
@@ -41,3 +43,5 @@ registry.widgets.push(WidgetNotepad as unknown as WidgetComponent);
 registry.widgets.push(WidgetLibrary as unknown as WidgetComponent);
 registry.widgets.push(WidgetCurrencyCalc as unknown as WidgetComponent);
 registry.widgets.push(WidgetNetWorth as unknown as WidgetComponent);
+registry.widgets.push(WidgetRateMeter as unknown as WidgetComponent);
+registry.widgets.push(WidgetDeathRecap as unknown as WidgetComponent);
