@@ -26,6 +26,7 @@ export function useCampaignNotes(options: UseCampaignNotesOptions = {}) {
   });
 
   function ingest(lines: string[]): void {
+    if (!Array.isArray(lines)) return;
     state.value = tracker.push(lines);
   }
 

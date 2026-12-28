@@ -15,7 +15,13 @@ export const useCheckHistory = createGlobalState(() => {
   let initial: PriceCheckRecord[] = [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) initial = JSON.parse(raw) as PriceCheckRecord[];
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Guard against a valid-JSON-but-non-array persisted value (e.g. tampered
+      // or corrupted storage): the store iterates `initial`, so a non-iterable
+      // would throw. Fall back to empty rather than crash the widget.
+      if (Array.isArray(parsed)) initial = parsed as PriceCheckRecord[];
+    }
   } catch {
     /* ignore malformed/unavailable storage */
   }

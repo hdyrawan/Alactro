@@ -159,6 +159,20 @@ describe("createDeathTracker (streaming state)", () => {
     expect(deaths[0].area).toBeUndefined();
     expect(deaths[0].level).toBeUndefined();
   });
+
+  it("caps tracked character levels so a flood of names cannot grow unbounded", () => {
+    const tracker = createDeathTracker();
+    const lvlLine = (name: string) =>
+      `2025/09/11 18:24:03 167830843 3ef232c2 [INFO Client 438888] : ${name} (Mercenary) is now level 50`;
+    const slainLine = (name: string) =>
+      `2025/09/11 18:24:14 167841593 3ef232c2 [INFO Client 438888] : ${name} has been slain.`;
+    // 501 distinct names overflows the 500-entry cap, evicting the oldest.
+    const names = Array.from({ length: 501 }, (_, i) => `Char${i}`);
+    tracker.push(names.map(lvlLine));
+    // Oldest (evicted) name's death carries no level; newest still does.
+    expect(tracker.push([slainLine("Char0")])[0].level).toBeUndefined();
+    expect(tracker.push([slainLine("Char500")])[0].level).toBe(50);
+  });
 });
 
 describe("locales", () => {
