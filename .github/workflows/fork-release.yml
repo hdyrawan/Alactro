@@ -40,7 +40,7 @@ jobs:
     needs: renderer
     strategy:
       matrix:
-        os: [windows-2025, ubuntu-22.04, macos-14]
+        os: [windows-2025, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -66,4 +66,3 @@ jobs:
           subject-path: |
             ./main/dist/*.exe
             ./main/dist/*.AppImage
-            ./main/dist/*.dmg
