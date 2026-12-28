@@ -49,7 +49,12 @@ if (!process.env.VITE_DEV_SERVER_URL) {
         break;
     }
 
-    fs.createReadStream(absPath).pipe(res);
+    const stream = fs.createReadStream(absPath);
+    stream.on("error", () => {
+      if (!res.headersSent) res.statusCode = 404;
+      res.end();
+    });
+    stream.pipe(res);
   });
 }
 
