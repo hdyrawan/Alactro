@@ -25,6 +25,7 @@
         <ui-checkbox v-model="campaignNotes">Campaign Notes (reads Client.txt)</ui-checkbox>
         <ui-checkbox v-model="sessionAnalytics">Session Analytics (reads Client.txt)</ui-checkbox>
         <ui-checkbox v-model="currencyTrends">Currency Trends</ui-checkbox>
+        <ui-checkbox v-model="pobUpgrade">PoB Upgrade Check</ui-checkbox>
       </div>
 
       <div class="mt-4 border-t border-gray-800 pt-3">
@@ -127,6 +128,7 @@ export default defineComponent({
       campaignNotes: configModelValue(features, "campaignNotes"),
       sessionAnalytics: configModelValue(features, "sessionAnalytics"),
       currencyTrends: configModelValue(features, "currencyTrends"),
+      pobUpgrade: configModelValue(features, "pobUpgrade"),
     };
   },
 });

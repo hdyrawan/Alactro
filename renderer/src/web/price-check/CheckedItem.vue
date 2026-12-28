@@ -19,6 +19,11 @@
       v-if="pseudoStatsEnabled"
       :stats-by-type="item.statsByType"
     />
+    <pob-upgrade-indicator
+      v-if="pobUpgradeEnabled"
+      :item="item"
+      :build="pobBuild"
+    />
     <filters-block
       ref="filtersComponent"
       :filters="itemFilters"
@@ -128,6 +133,8 @@ import PresetPicker from "./stat-presets/PresetPicker.vue";
 import MerchantHelper from "./merchant-helper/MerchantHelper.vue";
 import SuggestedValue from "./suggested-value/SuggestedValue.vue";
 import PseudoStatsPanel from "./pseudo-stats/ui/PseudoStatsPanel.vue";
+import PobUpgradeIndicator from "./pob/ui/PobUpgradeIndicator.vue";
+import { usePobBuild } from "./pob/persist";
 import SavedSearches from "./saved-searches/SavedSearches.vue";
 import { useSavedSearches } from "./saved-searches/persist";
 import { listPresets, matchPresetStats } from "./stat-presets/logic";
@@ -165,6 +172,7 @@ export default defineComponent({
     SuggestedValue,
     SavedSearches,
     PseudoStatsPanel,
+    PobUpgradeIndicator,
   },
   props: {
     item: {
@@ -384,6 +392,8 @@ export default defineComponent({
     // Alactro: stat-presets (build priority preview) + merchant-helper (floor price)
     const statPresetsEnabled = computed(() => AppConfig().features.statPresets);
     const pseudoStatsEnabled = computed(() => AppConfig().features.pseudoStats);
+    const pobUpgradeEnabled = computed(() => AppConfig().features.pobUpgrade);
+    const pobBuild = usePobBuild().build;
     const merchantHelperEnabled = computed(
       () => AppConfig().features.merchantHelper,
     );
@@ -437,6 +447,8 @@ export default defineComponent({
       showSupportLinks,
       statPresetsEnabled,
       pseudoStatsEnabled,
+      pobUpgradeEnabled,
+      pobBuild,
       merchantHelperEnabled,
       suggestedValueEnabled,
       buildPresets,
