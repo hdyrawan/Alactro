@@ -79,12 +79,18 @@ export function priceItem(
  * socketed skill gems are valued in their own right. The character-window JSON
  * nests gems under `socketedItems` rather than at the top level.
  */
-export function flattenItems(items: CharacterItem[]): CharacterItem[] {
+export function flattenItems(
+  items: CharacterItem[],
+  depth = 0,
+): CharacterItem[] {
+  // Real gear nests at most a couple of levels; cap recursion so a malformed
+  // or hostile response cannot blow the stack.
+  if (depth > 8) return [];
   const out: CharacterItem[] = [];
   for (const item of items) {
     out.push(item);
     if (Array.isArray(item.socketedItems)) {
-      out.push(...flattenItems(item.socketedItems));
+      out.push(...flattenItems(item.socketedItems, depth + 1));
     }
   }
   return out;

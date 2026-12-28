@@ -43,7 +43,13 @@ function resolveCurrency(alias: string): string {
   return CURRENCY_ALIASES[alias] ?? alias;
 }
 
-const TERM_RE = /^([0-9]*\.?[0-9]+)\s*([a-zA-Z]+)$/;
+// Unambiguous number form (no overlapping `[0-9]*\.?[0-9]+`) so a long digit
+// run cannot cause quadratic backtracking.
+const TERM_RE = /^(\d+(?:\.\d+)?|\.\d+)\s*([a-zA-Z]+)$/;
+
+// A sane upper bound; real expressions are a handful of terms. Anything longer
+// is rejected outright rather than parsed, so paste-bombing cannot stall the UI.
+const MAX_EXPR_LENGTH = 256;
 
 /**
  * Parse an additive currency expression.
@@ -65,6 +71,10 @@ export function parseCurrencyExpression(
   };
 
   const trimmed = (expr ?? "").trim();
+  if (trimmed.length > MAX_EXPR_LENGTH) {
+    result.errors.push("Expression too long");
+    return result;
+  }
   if (trimmed !== "") {
     // Split before every + / - so each raw term keeps its own sign.
     const rawTerms = trimmed.split(/(?=[+-])/);
@@ -104,7 +114,7 @@ export function parseCurrencyExpression(
     }
   }
 
-  const divineRate = rates["divine"];
+  const divineRate = rates.divine;
   if (typeof divineRate === "number" && Number.isFinite(divineRate) && divineRate !== 0) {
     result.inDivine = result.total / divineRate;
   }

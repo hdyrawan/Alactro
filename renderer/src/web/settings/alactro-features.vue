@@ -58,7 +58,7 @@ export default defineComponent({
 
     function exportConfig() {
       try {
-        void navigator.clipboard?.writeText(
+        navigator.clipboard?.writeText(
           JSON.stringify(props.config, null, 2),
         );
         copyLabel.value = "Copied";
@@ -72,11 +72,21 @@ export default defineComponent({
       importError.value = "";
       try {
         const parsed = JSON.parse(importText.value);
-        if (!parsed || typeof parsed !== "object") {
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
           throw new Error("not an object");
         }
-        // Merge into the settings clone; the Save button persists it.
-        Object.assign(props.config, parsed);
+        // Drop prototype-polluting keys before merging, and only accept keys
+        // the default config actually defines, so a pasted blob cannot inject
+        // unknown or dangerous fields into the live settings.
+        const allowed = new Set(Object.keys(props.config));
+        for (const [key, value] of Object.entries(parsed)) {
+          if (key === "__proto__" || key === "constructor" || key === "prototype") {
+            continue;
+          }
+          if (allowed.has(key)) {
+            (props.config as unknown as Record<string, unknown>)[key] = value;
+          }
+        }
         importText.value = "";
       } catch {
         importError.value = "Invalid settings JSON";

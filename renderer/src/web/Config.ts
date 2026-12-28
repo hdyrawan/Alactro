@@ -85,7 +85,14 @@ export async function initConfig() {
     // )
   }
 
-  updateConfig(upgradeConfig(config));
+  try {
+    updateConfig(upgradeConfig(config));
+  } catch {
+    // A corrupt or hostile stored config (wrong types for widgets/commands,
+    // etc.) must not brick startup — fall back to defaults instead of throwing.
+    updateConfig(defaultConfig());
+    saveConfig({ isTemporary: true });
+  }
 }
 
 export function poeWebApi() {

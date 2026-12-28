@@ -142,6 +142,15 @@ describe("computeNetWorth", () => {
     expect(flat[1].typeLine).toBe("G");
   });
 
+  it("caps recursion depth on pathological nesting", () => {
+    // Build a chain deeper than the cap; must not throw / blow the stack.
+    let node: CharacterItem = { frameType: 3, name: "Mageblood" };
+    for (let i = 0; i < 1000; i++) {
+      node = { frameType: 2, name: "x", socketedItems: [node] };
+    }
+    expect(() => computeNetWorth([node], lookup)).not.toThrow();
+  });
+
   it("returns zeros for an empty character", () => {
     const r = computeNetWorth([], lookup);
     expect(r.totalDivine).toBe(0);

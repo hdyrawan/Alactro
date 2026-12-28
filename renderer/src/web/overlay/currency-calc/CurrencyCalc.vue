@@ -8,6 +8,7 @@
       v-model="expr"
       class="currency-calc__input"
       type="text"
+      maxlength="256"
       spellcheck="false"
       autocomplete="off"
       placeholder="e.g. 3 div + 20ex - 250 c"

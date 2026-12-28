@@ -102,4 +102,19 @@ describe("parseCurrencyExpression", () => {
     expect(CURRENCY_ALIASES.ex).toBe("exalted");
     expect(CURRENCY_ALIASES.mir).toBe("mirror");
   });
+
+  it("rejects an over-long expression quickly instead of backtracking", () => {
+    // A long pure-digit run is the ReDoS trigger for the old ambiguous regex.
+    const bomb = "9".repeat(100_000);
+    const start = Date.now();
+    const res = parseCurrencyExpression(bomb, RATES);
+    expect(Date.now() - start).toBeLessThan(100);
+    expect(res.total).toBe(0);
+    expect(res.errors).toContain("Expression too long");
+  });
+
+  it("still parses a normal decimal term after de-ambiguating the regex", () => {
+    expect(parseCurrencyExpression("2.5 div", RATES).total).toBeCloseTo(500);
+    expect(parseCurrencyExpression(".5 div", RATES).total).toBeCloseTo(100);
+  });
 });
