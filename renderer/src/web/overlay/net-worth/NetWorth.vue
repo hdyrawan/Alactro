@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-2">
     <div class="flex items-center justify-between">
-      <span class="font-semibold">{{ t("Net Worth") }}</span>
+      <span class="font-semibold">{{ t("Character Value") }}</span>
       <button
         class="btn px-2"
         :disabled="busy"
@@ -13,6 +13,9 @@
 
     <p v-if="state === 'unauthenticated'" class="text-orange-400 text-sm">
       {{ t("Sign in to the trade site in the app, then refresh.") }}
+    </p>
+    <p v-else-if="state === 'throttled'" class="text-orange-400 text-sm">
+      {{ t("Rate limited by the server. Wait a moment, then refresh.") }}
     </p>
     <p v-else-if="state === 'unsupported'" class="text-gray-400 text-sm">
       {{ t("Character data is not available for this realm right now.") }}
@@ -35,7 +38,7 @@
       <template v-if="result">
         <div class="flex items-baseline justify-between border-b border-gray-700 pb-1">
           <span class="text-gray-400 text-sm">{{ t("Priced total") }}</span>
-          <span class="font-semibold">{{ round(result.totalDivine) }} div</span>
+          <span class="font-semibold">{{ roundTotal(result.totalDivine) }} div</span>
         </div>
         <div class="max-h-64 overflow-y-auto flex flex-col gap-0.5 text-sm">
           <div
@@ -88,6 +91,9 @@ export default defineComponent({
     const busy = ref(false);
     const error = ref("");
 
+    // We look up by name only. poe.ninja stores some uniques under variants
+    // (e.g. roll tiers); those won't exact-match and are left unpriced rather
+    // than mispriced. A follow-up could pass a resolved variant here.
     const lookup: PriceLookup = (ns, name, variant) => {
       const price = findPriceByQuery({ ns, name, variant });
       return price ? price.primaryValue : null;
@@ -135,6 +141,7 @@ export default defineComponent({
       loadCharacters,
       loadItems,
       round: (v: number) => displayRounding(v, true),
+      roundTotal: (v: number) => displayRounding(v),
     };
   },
 });

@@ -74,6 +74,22 @@ export function priceItem(
   };
 }
 
+/**
+ * Expand each item with the gems (and anything else) socketed inside it, so
+ * socketed skill gems are valued in their own right. The character-window JSON
+ * nests gems under `socketedItems` rather than at the top level.
+ */
+export function flattenItems(items: CharacterItem[]): CharacterItem[] {
+  const out: CharacterItem[] = [];
+  for (const item of items) {
+    out.push(item);
+    if (Array.isArray(item.socketedItems)) {
+      out.push(...flattenItems(item.socketedItems));
+    }
+  }
+  return out;
+}
+
 /** Value lines first, then unpriced; within each, highest value first. */
 function sortLines(a: PricedLine, b: PricedLine): number {
   if ((a.valueDivine === null) !== (b.valueDivine === null)) {
@@ -86,7 +102,7 @@ export function computeNetWorth(
   items: CharacterItem[],
   lookup: PriceLookup,
 ): NetWorthResult {
-  const lines = items.map((item) => priceItem(item, lookup));
+  const lines = flattenItems(items).map((item) => priceItem(item, lookup));
   lines.sort(sortLines);
 
   let totalDivine = 0;

@@ -17,7 +17,12 @@ import type { CharacterItem, CharacterSummary } from "@/web/overlay/net-worth/ty
 
 const REALM = "poe2";
 
-export type ProbeState = "unknown" | "available" | "unauthenticated" | "unsupported";
+export type ProbeState =
+  | "unknown"
+  | "available"
+  | "unauthenticated"
+  | "throttled"
+  | "unsupported";
 
 export interface CharactersResponse {
   state: ProbeState;
@@ -51,6 +56,9 @@ export async function fetchCharacters(): Promise<CharactersResponse> {
 
   if (res.status === 401 || res.status === 403) {
     return { state: "unauthenticated", characters: [] };
+  }
+  if (res.status === 429) {
+    return { state: "throttled", characters: [] };
   }
   if (!res.ok) {
     return { state: "unsupported", characters: [] };

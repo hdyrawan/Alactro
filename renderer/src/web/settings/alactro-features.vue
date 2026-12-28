@@ -18,7 +18,7 @@
         <ui-checkbox v-model="currencyCalc">Currency Calculator</ui-checkbox>
         <ui-checkbox v-model="regexGen">Regex Generator</ui-checkbox>
         <ui-checkbox v-model="savedSearches">Saved Searches</ui-checkbox>
-        <ui-checkbox v-model="netWorth">Net Worth (reads your characters)</ui-checkbox>
+        <ui-checkbox v-model="netWorth">Character Value (reads your characters)</ui-checkbox>
       </div>
 
       <div class="mt-4 border-t border-gray-800 pt-3">

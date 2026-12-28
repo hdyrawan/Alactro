@@ -15,6 +15,8 @@ export interface CharacterItem {
   ilvl?: number;
   inventoryId?: string;
   icon?: string;
+  /** Skill/support gems and other items socketed inside this one. */
+  socketedItems?: CharacterItem[];
 }
 
 export interface CharacterSummary {

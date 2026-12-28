@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { classifyItem, priceItem, computeNetWorth } from "./valuation";
+import {
+  classifyItem,
+  priceItem,
+  computeNetWorth,
+  flattenItems,
+} from "./valuation";
 import type { CharacterItem, PriceLookup } from "./types";
 
 const PRICES: Record<string, number> = {
@@ -108,6 +113,33 @@ describe("computeNetWorth", () => {
     expect(r.lines[1].label).toContain("Mageblood");
     expect(r.lines[2].label).toContain("Awakened Spell Echo");
     expect(r.lines[r.lines.length - 1].valueDivine).toBeNull();
+  });
+
+  it("values gems socketed inside gear", () => {
+    const geared: CharacterItem[] = [
+      {
+        frameType: 3,
+        name: "Headhunter",
+        typeLine: "Leather Belt",
+        socketedItems: [
+          { frameType: 4, typeLine: "Awakened Spell Echo" },
+          { frameType: 4, typeLine: "Unknown Gem" },
+        ],
+      },
+    ];
+    const r = computeNetWorth(geared, lookup);
+    // 120 (unique) + 4 (known gem); unknown gem counted but unpriced.
+    expect(r.totalDivine).toBe(124);
+    expect(r.pricedCount).toBe(2);
+    expect(r.unpricedCount).toBe(1);
+  });
+
+  it("flattens nested socketed items", () => {
+    const flat = flattenItems([
+      { frameType: 3, name: "A", socketedItems: [{ frameType: 4, typeLine: "G" }] },
+    ]);
+    expect(flat).toHaveLength(2);
+    expect(flat[1].typeLine).toBe("G");
   });
 
   it("returns zeros for an empty character", () => {
