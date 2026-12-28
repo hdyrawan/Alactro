@@ -5,6 +5,11 @@ export interface Widget {
   wmWants: "show" | "hide";
   wmZorder: number | "exclusive" | null;
   wmFlags: Array<WellKnownFlag | string>;
+  // Alactro: optional global hotkey to show/hide this widget. Undefined/null =
+  // no hotkey. Specific widgets (stopwatch, delve-grid) still declare their own
+  // required `toggleKey`; this optional base field lets the fork's overlay
+  // widgets carry one without a bespoke interface each.
+  toggleKey?: string | null;
 }
 
 export interface WidgetSpec {

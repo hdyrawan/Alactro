@@ -27,6 +27,25 @@
         <ui-checkbox v-model="currencyTrends">Currency Trends</ui-checkbox>
         <ui-checkbox v-model="pobUpgrade">PoB Upgrade Check</ui-checkbox>
         <ui-checkbox v-model="mapNotes">Map Notes (reads Client.txt)</ui-checkbox>
+        <ui-checkbox v-model="whisperLog">Whisper Log (reads Client.txt)</ui-checkbox>
+      </div>
+
+      <div class="mt-4 border-t border-gray-800 pt-3">
+        <div class="mb-1 text-sm text-gray-400">Widget toggle hotkeys</div>
+        <p class="mb-2 text-xs text-gray-500">
+          Optional: bind a key to show/hide an overlay widget. Click a field and
+          press the keys; press Backspace to clear.
+        </p>
+        <div class="flex flex-col gap-1">
+          <div
+            v-for="w in widgetHotkeys"
+            :key="w.type"
+            class="flex items-center justify-between gap-2"
+          >
+            <span class="text-sm text-gray-300">{{ w.label }}</span>
+            <hotkey-input v-model="w.model.value" class="w-40" />
+          </div>
+        </div>
       </div>
 
       <div class="mt-4 border-t border-gray-800 pt-3">
@@ -51,11 +70,28 @@
 <script lang="ts">
 import { defineComponent, ref } from "vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import { configProp, configModelValue } from "./utils";
+import HotkeyInput from "./HotkeyInput.vue";
+import {
+  configProp,
+  configModelValue,
+  _configModelValue,
+  findWidget,
+} from "./utils";
+
+// The fork's toggleable overlay widgets, with human labels for the hotkey rows.
+const TOGGLE_WIDGETS: Array<{ type: string; label: string }> = [
+  { type: "rate-meter", label: "Trade Budget Meter" },
+  { type: "death-recap", label: "Death Recap" },
+  { type: "campaign-notes", label: "Campaign Notes" },
+  { type: "session-analytics", label: "Session Analytics" },
+  { type: "currency-trends", label: "Currency Trends" },
+  { type: "map-notes", label: "Map Notes" },
+  { type: "whisper-log", label: "Whisper Log" },
+];
 
 export default defineComponent({
   name: "Alactro",
-  components: { UiCheckbox },
+  components: { UiCheckbox, HotkeyInput },
   props: configProp(),
   setup(props) {
     const features = () => props.config.features;
@@ -108,12 +144,22 @@ export default defineComponent({
       }
     }
 
+    // Build one toggle-hotkey model per present overlay widget. A widget that is
+    // not in the config (not yet created) is skipped rather than shown blank.
+    const widgetHotkeys = TOGGLE_WIDGETS.flatMap(({ type, label }) => {
+      const widget = findWidget(type, props.config);
+      return widget
+        ? [{ type, label, model: _configModelValue(widget, "toggleKey") }]
+        : [];
+    });
+
     return {
       copyLabel,
       importText,
       importError,
       exportConfig,
       importConfig,
+      widgetHotkeys,
       waystoneRisk: configModelValue(features, "waystoneRisk"),
       statPresets: configModelValue(features, "statPresets"),
       tradeToast: configModelValue(features, "tradeToast"),
@@ -131,6 +177,7 @@ export default defineComponent({
       currencyTrends: configModelValue(features, "currencyTrends"),
       pobUpgrade: configModelValue(features, "pobUpgrade"),
       mapNotes: configModelValue(features, "mapNotes"),
+      whisperLog: configModelValue(features, "whisperLog"),
     };
   },
 });
