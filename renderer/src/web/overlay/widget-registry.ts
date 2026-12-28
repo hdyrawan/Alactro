@@ -16,6 +16,8 @@ import WidgetCurrencyCalc from "./currency-calc/WidgetCurrencyCalc.vue";
 import WidgetNetWorth from "./net-worth/WidgetNetWorth.vue";
 import WidgetRateMeter from "./rate-meter/WidgetRateMeter.vue";
 import WidgetDeathRecap from "./death-recap/WidgetDeathRecap.vue";
+import WidgetCampaignNotes from "./campaign-notes/WidgetCampaignNotes.vue";
+import WidgetSessionAnalytics from "./session-analytics/WidgetSessionAnalytics.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
 
@@ -45,3 +47,5 @@ registry.widgets.push(WidgetCurrencyCalc as unknown as WidgetComponent);
 registry.widgets.push(WidgetNetWorth as unknown as WidgetComponent);
 registry.widgets.push(WidgetRateMeter as unknown as WidgetComponent);
 registry.widgets.push(WidgetDeathRecap as unknown as WidgetComponent);
+registry.widgets.push(WidgetCampaignNotes as unknown as WidgetComponent);
+registry.widgets.push(WidgetSessionAnalytics as unknown as WidgetComponent);

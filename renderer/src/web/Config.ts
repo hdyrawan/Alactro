@@ -177,11 +177,14 @@ export interface Config {
     netWorth: boolean;
     rateMeter: boolean;
     deathRecap: boolean;
+    pseudoStats: boolean;
+    campaignNotes: boolean;
+    sessionAnalytics: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 41,
+  configVersion: 42,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -281,6 +284,9 @@ export const defaultConfig = (): Config => ({
     netWorth: false, // reads your account's characters; opt-in
     rateMeter: true,
     deathRecap: false, // reads Client.txt; opt-in
+    pseudoStats: true,
+    campaignNotes: false, // reads Client.txt; opt-in
+    sessionAnalytics: false, // reads Client.txt; opt-in
   },
 });
 
@@ -792,6 +798,15 @@ function upgradeConfig(_config: Config): Config {
       ...(config as unknown as Config).features,
     };
     config.configVersion = 41;
+  }
+
+  if (config.configVersion < 42) {
+    // Alactro: add pseudo-stats, campaign-notes, session-analytics toggles
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 42;
   }
 
   /* eslint-enable */

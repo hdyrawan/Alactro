@@ -15,6 +15,10 @@
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
     <price-trend :item="item" :filters="itemFilters" />
+    <pseudo-stats-panel
+      v-if="pseudoStatsEnabled"
+      :stats-by-type="item.statsByType"
+    />
     <filters-block
       ref="filtersComponent"
       :filters="itemFilters"
@@ -123,6 +127,7 @@ import FilterName from "./filters/FilterName.vue";
 import PresetPicker from "./stat-presets/PresetPicker.vue";
 import MerchantHelper from "./merchant-helper/MerchantHelper.vue";
 import SuggestedValue from "./suggested-value/SuggestedValue.vue";
+import PseudoStatsPanel from "./pseudo-stats/ui/PseudoStatsPanel.vue";
 import SavedSearches from "./saved-searches/SavedSearches.vue";
 import { useSavedSearches } from "./saved-searches/persist";
 import { listPresets, matchPresetStats } from "./stat-presets/logic";
@@ -159,6 +164,7 @@ export default defineComponent({
     MerchantHelper,
     SuggestedValue,
     SavedSearches,
+    PseudoStatsPanel,
   },
   props: {
     item: {
@@ -377,6 +383,7 @@ export default defineComponent({
 
     // Alactro: stat-presets (build priority preview) + merchant-helper (floor price)
     const statPresetsEnabled = computed(() => AppConfig().features.statPresets);
+    const pseudoStatsEnabled = computed(() => AppConfig().features.pseudoStats);
     const merchantHelperEnabled = computed(
       () => AppConfig().features.merchantHelper,
     );
@@ -429,6 +436,7 @@ export default defineComponent({
       handleSearchMouseenter,
       showSupportLinks,
       statPresetsEnabled,
+      pseudoStatsEnabled,
       merchantHelperEnabled,
       suggestedValueEnabled,
       buildPresets,
