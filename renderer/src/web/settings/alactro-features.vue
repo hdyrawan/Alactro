@@ -75,16 +75,23 @@ export default defineComponent({
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
           throw new Error("not an object");
         }
-        // Drop prototype-polluting keys before merging, and only accept keys
-        // the default config actually defines, so a pasted blob cannot inject
-        // unknown or dangerous fields into the live settings.
+        // Drop prototype-polluting keys before merging, only accept keys the
+        // default config defines, and require the pasted value to match the
+        // current value's shape — so a blob cannot inject unknown fields or
+        // swap a type (e.g. an array config into a number) and corrupt state.
+        const target = props.config as unknown as Record<string, unknown>;
         const allowed = new Set(Object.keys(props.config));
         for (const [key, value] of Object.entries(parsed)) {
           if (key === "__proto__" || key === "constructor" || key === "prototype") {
             continue;
           }
-          if (allowed.has(key)) {
-            (props.config as unknown as Record<string, unknown>)[key] = value;
+          if (!allowed.has(key)) continue;
+          const current = target[key];
+          const sameShape =
+            typeof value === typeof current &&
+            Array.isArray(value) === Array.isArray(current);
+          if (sameShape) {
+            target[key] = value;
           }
         }
         importText.value = "";

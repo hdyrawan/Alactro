@@ -21,6 +21,14 @@ export function addFileUploadRoutes(server: Server) {
   server.addListener("request", (req, res) => {
     if (req.method !== "GET" || !req.url?.startsWith("/uploads/")) return;
 
+    // Same loopback trust boundary: our own page loads images with no Origin
+    // (allowed from loopback), but a foreign page's cross-origin fetch carries
+    // its Origin and is refused, so uploads can't be probed from the browser.
+    if (!isAllowedClient(req.headers.origin, req.socket.remoteAddress)) {
+      res.statusCode = 403;
+      return res.end();
+    }
+
     const absPath = resolveWithin(uploadsPath, req.url.slice("/uploads/".length));
     if (!absPath) {
       res.statusCode = 403;
