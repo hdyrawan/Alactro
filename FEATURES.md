@@ -8,7 +8,8 @@ Open the in-app settings (the gear/settings overlay) to find the panels named be
 ## Added in Alactro
 
 These are specific to this build. The toggles live under **Settings → Alactro**, except the loot
-filter, which has its own **Settings → Loot Filter** panel.
+filter and Path of Building, which have their own **Settings → Loot Filter** and
+**Settings → Path of Building** panels.
 
 | Feature | Where it shows | Default | How to use |
 |---|---|---|---|
@@ -16,6 +17,7 @@ filter, which has its own **Settings → Loot Filter** panel.
 | **Trade Budget Meter** | overlay widget | On | A small meter of your remaining trade-site request allowance, so a burst of price checks doesn't hit the rate limit. Refills over time. |
 | **Currency Trends** | overlay widget | On | Key currency exchange rates (vs Divine/Exalt) with a 7-day trend arrow and sparkline, plus a list of your recent checks. Shows "n/a" where the economy data has no series. |
 | **Loot Filter editor** | Settings → Loot Filter | On | Paste or load a `.filter` file, edit Show/Hide rules, conditions and colors visually with a live preview, then copy or download the result. Unknown lines are preserved untouched. |
+| **PoB Upgrade Check** | Settings → Path of Building panel, plus a badge on the price-check panel | On | In Settings → Path of Building, paste your Path of Building 2 export code (PoB2 → Import/Export Build → Generate) and import it. Then price-check an item: a badge shows Upgrade / Sidegrade / Downgrade versus the item in that slot of your build. It is a conservative compare over stats both items share, not a DPS calculation, and stays blank until a build is imported. |
 | **Death Recap** | overlay widget | **Off** | Turn on in Settings → Alactro. After a death, shows the cause, zone and level, read from the game's `Client.txt` log. |
 | **Campaign Notes** | overlay widget | **Off** | Turn on in Settings → Alactro. During the campaign it follows your zone/level and shows the relevant zone note and gem reminders. |
 | **Session Analytics** | overlay widget | **Off** | Turn on in Settings → Alactro. Tracks maps run this session, time per map and maps/hour (town trips excluded), from the log. |
