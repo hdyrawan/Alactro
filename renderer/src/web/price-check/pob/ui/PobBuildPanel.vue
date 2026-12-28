@@ -44,6 +44,8 @@ import { decodePobCode, PobDecodeError } from "../pob-decode";
 import { parsePobXml, serializePobBuild, slotKindOfName } from "../pob-model";
 import { usePobBuild } from "../persist";
 
+defineOptions({ name: "Path of Building" });
+
 const { build, setBuild, clear } = usePobBuild();
 
 const code = ref("");

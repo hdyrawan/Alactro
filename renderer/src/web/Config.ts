@@ -181,11 +181,12 @@ export interface Config {
     campaignNotes: boolean;
     sessionAnalytics: boolean;
     currencyTrends: boolean;
+    pobUpgrade: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 43,
+  configVersion: 44,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -289,6 +290,7 @@ export const defaultConfig = (): Config => ({
     campaignNotes: false, // reads Client.txt; opt-in
     sessionAnalytics: false, // reads Client.txt; opt-in
     currencyTrends: true,
+    pobUpgrade: true,
   },
 });
 
@@ -818,6 +820,15 @@ function upgradeConfig(_config: Config): Config {
       ...(config as unknown as Config).features,
     };
     config.configVersion = 43;
+  }
+
+  if (config.configVersion < 44) {
+    // Alactro: add Path of Building upgrade-check toggle
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 44;
   }
 
   /* eslint-enable */
