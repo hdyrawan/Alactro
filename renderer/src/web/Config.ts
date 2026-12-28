@@ -175,11 +175,13 @@ export interface Config {
     regexGen: boolean;
     savedSearches: boolean;
     netWorth: boolean;
+    rateMeter: boolean;
+    deathRecap: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 40,
+  configVersion: 41,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -277,6 +279,8 @@ export const defaultConfig = (): Config => ({
     regexGen: true,
     savedSearches: true,
     netWorth: false, // reads your account's characters; opt-in
+    rateMeter: true,
+    deathRecap: false, // reads Client.txt; opt-in
   },
 });
 
@@ -779,6 +783,15 @@ function upgradeConfig(_config: Config): Config {
       ...(config as unknown as Config).features,
     };
     config.configVersion = 40;
+  }
+
+  if (config.configVersion < 41) {
+    // Alactro: add rate-meter + death-recap toggles, keeping existing choices
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 41;
   }
 
   /* eslint-enable */

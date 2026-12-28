@@ -169,6 +169,8 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       regexGen: true,
       savedSearches: true,
       netWorth: true,
+      rateMeter: true,
+      deathRecap: true,
     },
   };
 
