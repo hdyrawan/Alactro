@@ -27,8 +27,8 @@
     "sockette": "^2.0.6",
     "tailwindcss": "3.x.x",
     "tippy.js": "^6.2.7",
-    "vue": "3.2.37",
-    "vue-i18n": "^10.0.8",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.7.1",
     "vue3-apexcharts": "~1.1.1",
     "vuedraggable": "4.1.0"
   },
@@ -36,8 +36,8 @@
     "@types/luxon": "^3.0.0",
     "@types/node": "^20.0.0",
     "@types/object-hash": "^3.0.0",
-    "@vitejs/plugin-vue": "^4.6.2",
-    "@vitest/coverage-v8": "^4.0.18",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitest/coverage-v8": "^4.1.12",
     "autoprefixer": "^10.0.2",
     "eslint-config-prettier": "^10.1.8",
     "node-fetch": "^3.3.2",
@@ -45,9 +45,9 @@
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "5.6.x",
-    "vite": "^5.x.x",
+    "vite": "^6.4.6",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "vitest-mock-extended": "^3.1.0",
     "vue-tsc": "^2.0.0"
   },
@@ -66,5 +66,20 @@
   },
   "browserslist": [
     "chrome >= 101"
-  ]
+  ],
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "brace-expansion": "^5.1.6",
+    "js-yaml": "^4.3.2",
+    "browserslist": "^4.28.7",
+    "source-map-js": "^1.2.2",
+    "postcss-selector-parser": "^7.1.8",
+    "minimatch": "^11.0.28",
+    "semver": "^7.8.6",
+    "@humanfs/node": "^0.16.8",
+    "baseline-browser-mapping": "^2.11.0",
+    "esbuild": "^0.25.12",
+    "@vue/server-renderer": "^3.5.48",
+    "eslint-plugin-import-x": "^4.20.4"
+  }
 }
