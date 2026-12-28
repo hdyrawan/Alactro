@@ -174,6 +174,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       pseudoStats: true,
       campaignNotes: true,
       sessionAnalytics: true,
+      currencyTrends: true,
     },
   };
 

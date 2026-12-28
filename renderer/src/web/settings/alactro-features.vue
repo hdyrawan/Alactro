@@ -24,6 +24,7 @@
         <ui-checkbox v-model="pseudoStats">Pseudo-stat Summary</ui-checkbox>
         <ui-checkbox v-model="campaignNotes">Campaign Notes (reads Client.txt)</ui-checkbox>
         <ui-checkbox v-model="sessionAnalytics">Session Analytics (reads Client.txt)</ui-checkbox>
+        <ui-checkbox v-model="currencyTrends">Currency Trends</ui-checkbox>
       </div>
 
       <div class="mt-4 border-t border-gray-800 pt-3">
@@ -125,6 +126,7 @@ export default defineComponent({
       pseudoStats: configModelValue(features, "pseudoStats"),
       campaignNotes: configModelValue(features, "campaignNotes"),
       sessionAnalytics: configModelValue(features, "sessionAnalytics"),
+      currencyTrends: configModelValue(features, "currencyTrends"),
     };
   },
 });

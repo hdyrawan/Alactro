@@ -180,11 +180,12 @@ export interface Config {
     pseudoStats: boolean;
     campaignNotes: boolean;
     sessionAnalytics: boolean;
+    currencyTrends: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 42,
+  configVersion: 43,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -287,6 +288,7 @@ export const defaultConfig = (): Config => ({
     pseudoStats: true,
     campaignNotes: false, // reads Client.txt; opt-in
     sessionAnalytics: false, // reads Client.txt; opt-in
+    currencyTrends: true,
   },
 });
 
@@ -807,6 +809,15 @@ function upgradeConfig(_config: Config): Config {
       ...(config as unknown as Config).features,
     };
     config.configVersion = 42;
+  }
+
+  if (config.configVersion < 43) {
+    // Alactro: add currency-trends toggle
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 43;
   }
 
   /* eslint-enable */
