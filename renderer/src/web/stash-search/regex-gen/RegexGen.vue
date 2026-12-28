@@ -129,7 +129,7 @@ function loadSnippet(pattern: string): void {
 function copy(): void {
   const text = result.value.regex;
   if (!text) return;
-  void navigator.clipboard?.writeText(text);
+  navigator.clipboard?.writeText(text);
   copied.value = true;
   window.setTimeout(() => {
     copied.value = false;

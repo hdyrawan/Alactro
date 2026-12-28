@@ -419,7 +419,7 @@ export default defineComponent({
       // One safe, server-neutral action per click: copy an invite command to
       // the clipboard for the player to paste. No input automation.
       try {
-        void navigator.clipboard?.writeText(`/invite ${entry.whisper.player}`);
+        navigator.clipboard?.writeText(`/invite ${entry.whisper.player}`);
       } catch {
         /* clipboard unavailable; ignore */
       }

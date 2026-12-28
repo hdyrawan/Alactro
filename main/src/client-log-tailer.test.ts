@@ -12,16 +12,20 @@ const OUTGOING_CHAOS = `2026/12/27 10:01:30 456 def [INFO Client 456] @To Seller
 const INCOMING_GUILD = `2026/12/27 10:02:00 789 aaa [INFO Client 789] @From <GUILD> RichTrader: Hi, I would like to buy your Divine Orb listed for 150 chaos in Standard (stash tab "Currency"; position: left 11, top 2)`;
 const NOISE_ZONE = `2026/12/27 10:03:00 999 bbb [INFO Client 999] : You have entered The Grelwood.`;
 
-function waitFor(
+async function waitFor(
   predicate: () => boolean,
   { timeout = 4000, step = 25 } = {},
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
     const started = Date.now();
     const tick = (): void => {
-      if (predicate()) return resolve();
+      if (predicate()) {
+        resolve();
+        return;
+      }
       if (Date.now() - started > timeout) {
-        return reject(new Error("waitFor: condition not met in time"));
+        reject(new Error("waitFor: condition not met in time"));
+        return;
       }
       setTimeout(tick, step);
     };
@@ -124,7 +128,7 @@ describe("ClientLogTailer", () => {
     const rest = INCOMING_MIRROR.slice(40) + "\n";
     await fsp.appendFile(logPath, half, "utf8");
     // Give the tailer a chance to read the incomplete fragment.
-    await new Promise((r) => setTimeout(r, 120));
+    await new Promise((resolve) => setTimeout(resolve, 120));
     expect(received).toHaveLength(0);
 
     await fsp.appendFile(logPath, rest, "utf8");
@@ -142,7 +146,7 @@ describe("ClientLogTailer", () => {
     await fsp.writeFile(logPath, `${LOG_PREFIX} : New session.\n`, "utf8");
     // Let the tailer observe the shrunken file and reset its offset to 0,
     // mimicking a game restart where the log is truncated then regrows.
-    await new Promise((r) => setTimeout(r, 160));
+    await new Promise((resolve) => setTimeout(resolve, 160));
     await fsp.appendFile(logPath, INCOMING_MIRROR + "\n", "utf8");
 
     await waitFor(() => received.some((w) => w.item === "Mirror of Kalandra"));

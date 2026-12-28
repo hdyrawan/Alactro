@@ -107,9 +107,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "open", id: string): void;
-  (e: "rerun", id: string): void;
-  (e: "delete", id: string): void;
+  (e: "open" | "rerun" | "delete", id: string): void;
   (e: "rename", id: string, name: string): void;
   (e: "save"): void;
 }>();
@@ -121,7 +119,7 @@ const renameInput = ref<HTMLInputElement | null>(null);
 function startRename(entry: SavedSearch): void {
   editingId.value = entry.id;
   draftName.value = entry.name;
-  void nextTick(() => {
+  nextTick(() => {
     renameInput.value?.focus();
     renameInput.value?.select();
   });
