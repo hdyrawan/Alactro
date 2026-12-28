@@ -168,6 +168,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       currencyCalc: true,
       regexGen: true,
       savedSearches: true,
+      netWorth: true,
     },
   };
 

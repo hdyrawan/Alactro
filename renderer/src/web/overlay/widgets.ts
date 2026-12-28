@@ -91,3 +91,7 @@ export interface NotepadWidget extends Widget {
 export interface CurrencyCalcWidget extends Widget {
   anchor: Anchor;
 }
+
+export interface NetWorthWidget extends Widget {
+  anchor: Anchor;
+}

@@ -167,11 +167,12 @@ export interface Config {
     currencyCalc: boolean;
     regexGen: boolean;
     savedSearches: boolean;
+    netWorth: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 39,
+  configVersion: 40,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -268,6 +269,7 @@ export const defaultConfig = (): Config => ({
     currencyCalc: true,
     regexGen: true,
     savedSearches: true,
+    netWorth: false, // reads your account's characters; opt-in
   },
 });
 
@@ -761,6 +763,15 @@ function upgradeConfig(_config: Config): Config {
       ...(config as unknown as Config).features,
     };
     config.configVersion = 39;
+  }
+
+  if (config.configVersion < 40) {
+    // Alactro: add net-worth toggle, keeping any existing choices
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 40;
   }
 
   /* eslint-enable */
