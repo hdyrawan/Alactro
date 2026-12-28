@@ -100,7 +100,7 @@ The bundled game data under `renderer` ships pre-generated. Regenerating it is a
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a PR, run the linters and tests in each package (`npm run lint`, `npm test`). Note the repository's AI policy in `AI_POLICY.md`: end-of-line completion is the most that is allowed, so please do not paste LLM-generated blocks or use agents to author changes.
+Issues and pull requests are welcome. Before opening a PR, run the linters and tests in each package (`npm run lint`, `npm test`). AI-assisted and agent-authored changes are welcome, provided they clear the project's bar for security, testing, code quality, data honesty, and terms-of-service safety. The contributor contract is in `AGENTS.md`, and the short policy is in `AI_POLICY.md`.
 
 ## License
 
