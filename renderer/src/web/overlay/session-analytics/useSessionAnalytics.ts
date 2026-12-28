@@ -69,14 +69,23 @@ export interface UseSessionAnalyticsOptions extends SessionOptions {
  * `readClientLog` opt-in) and never sends input to the game. It stays inert if
  * the `game-log` event is not wired up, so it is safe to mount early.
  */
+// Hard cap on retained zone events so a very long session cannot grow memory
+// without bound or make the per-tick re-sort expensive. 2000 zone changes is far
+// beyond any real session; past that, the oldest events are dropped.
+const MAX_EVENTS = 2000;
+
 export function useSessionAnalytics(options: UseSessionAnalyticsOptions = {}) {
   const events = ref<ZoneEnterEvent[]>([]);
   const now = ref<number>(Date.now());
 
   function ingest(lines: string[]): void {
+    if (!Array.isArray(lines)) return;
     for (const line of lines) {
       const ev = parseZoneEnter(line);
       if (ev) events.value.push(ev);
+    }
+    if (events.value.length > MAX_EVENTS) {
+      events.value.splice(0, events.value.length - MAX_EVENTS);
     }
     // Always refresh `now` so the current segment is measured against a fresh
     // clock even when a batch carried no zone lines.

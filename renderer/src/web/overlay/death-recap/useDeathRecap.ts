@@ -26,6 +26,7 @@ export function useDeathRecap(options: UseDeathRecapOptions = {}) {
   let nextId = 0;
 
   function ingest(lines: string[]): void {
+    if (!Array.isArray(lines)) return;
     const deaths = tracker.push(lines);
     if (!deaths.length) return;
     const next = [...entries.value];

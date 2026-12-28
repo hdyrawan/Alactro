@@ -170,7 +170,16 @@ function flash(message: string): void {
   }, 2500);
 }
 
+// Upper bound on imported filter size. Real item filters (even the strictest)
+// are a few MB at most; this blocks a pathological paste/file from spiking memory
+// while leaving legitimate filters well within range.
+const MAX_FILTER_CHARS = 5_000_000;
+
 function loadFromText(): void {
+  if (importText.value.length > MAX_FILTER_CHARS) {
+    flash("That filter is too large to load.");
+    return;
+  }
   model.value = parseFilter(importText.value);
   flash(`Loaded ${model.value.blocks.length} block(s).`);
 }
@@ -179,6 +188,11 @@ function loadFromFile(event: Event): void {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
+  if (file.size > MAX_FILTER_CHARS) {
+    flash("That file is too large to load.");
+    input.value = "";
+    return;
+  }
   const reader = new FileReader();
   reader.onload = () => {
     const text = typeof reader.result === "string" ? reader.result : "";

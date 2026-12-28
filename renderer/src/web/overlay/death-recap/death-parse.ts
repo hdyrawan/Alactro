@@ -89,6 +89,10 @@ export function parseDeathLine(line: string): DeathLineInfo | null {
   return info;
 }
 
+// Cap on tracked character levels. Names come from chat-forgeable level-up
+// broadcasts, so this bounds memory against a flood of distinct names.
+const MAX_TRACKED_CHARS = 500;
+
 interface TrackerState {
   area?: string;
   areaLevel?: number;
@@ -114,6 +118,12 @@ function updateContext(
       lvl.groups.char_name.trim(),
       Number.parseInt(lvl.groups.level, 10),
     );
+    // Level-up lines carry other players' (chat-forgeable) names, so cap the map
+    // to bound memory. Map keeps insertion order; drop the oldest entry.
+    if (state.levelByChar.size > MAX_TRACKED_CHARS) {
+      const oldest = state.levelByChar.keys().next().value;
+      if (oldest !== undefined) state.levelByChar.delete(oldest);
+    }
   }
 }
 
