@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/hdyrawan/Exiled-Exchange-2.git"
+    "url": "https://github.com/hdyrawan/Alactro.git"
   },
   "main": "dist/main.js",
   "dependencies": {
@@ -55,12 +55,5 @@
   },
   "overrides": {
     "yauzl": "^3.3.1"
-  },
-  "allowScripts": {
-    "electron-winstaller@5.4.0": true,
-    "esbuild@0.28.0": true,
-    "uiohook-napi@1.5.4": true,
-    "electron-overlay-window@5.0.1": true,
-    "electron@40.10.6": true
   }
 }
