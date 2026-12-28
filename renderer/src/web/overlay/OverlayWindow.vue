@@ -368,6 +368,28 @@ export default defineComponent({
       setFlag,
     });
 
+    // Alactro: one central hotkey-toggle handler for the fork's overlay widgets.
+    // Each widget's optional `toggleKey` registers a `trigger-event` action in
+    // main (see getConfigForHost); here we flip that widget's visibility. Scoped
+    // to the fork's own widget types so it never double-handles a widget
+    // (delve-grid, stopwatch) that already manages its own toggle event.
+    const ALACTRO_TOGGLE_WIDGETS = new Set([
+      "rate-meter",
+      "death-recap",
+      "campaign-notes",
+      "session-analytics",
+      "currency-trends",
+      "map-notes",
+      "whisper-log",
+    ]);
+    Host.onEvent("MAIN->CLIENT::widget-action", (e) => {
+      if (!Host.isElectron || !ALACTRO_TOGGLE_WIDGETS.has(e.target)) return;
+      const target = AppConfig().widgets.find((w) => w.wmType === e.target);
+      if (!target) return;
+      if (target.wmWants === "hide") show(target.wmId);
+      else hide(target.wmId);
+    });
+
     function handleBackgroundClick() {
       if (AppConfig().overlayAlwaysClose) {
         Host.sendEvent({

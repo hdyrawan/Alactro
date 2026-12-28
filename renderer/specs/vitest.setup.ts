@@ -177,6 +177,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       currencyTrends: true,
       pobUpgrade: true,
       mapNotes: true,
+      whisperLog: true,
     },
   };
 

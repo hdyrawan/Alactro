@@ -183,11 +183,12 @@ export interface Config {
     currencyTrends: boolean;
     pobUpgrade: boolean;
     mapNotes: boolean;
+    whisperLog: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 45,
+  configVersion: 46,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -293,6 +294,7 @@ export const defaultConfig = (): Config => ({
     currencyTrends: true,
     pobUpgrade: true,
     mapNotes: false, // surfaces your own per-area notes from Client.txt; opt-in
+    whisperLog: false, // logs incoming trade whispers from Client.txt; opt-in
   },
 });
 
@@ -842,6 +844,15 @@ function upgradeConfig(_config: Config): Config {
     config.configVersion = 45;
   }
 
+  if (config.configVersion < 46) {
+    // Alactro: add Trade Whisper Log widget toggle (opt-in, reads Client.txt)
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 46;
+  }
+
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -929,6 +940,28 @@ function getConfigForHost(): HostConfig {
       keepModKeys: true,
     });
   }
+  // Alactro: register a show/hide hotkey for any of the fork's overlay widgets
+  // that has a `toggleKey` set. Handled centrally in OverlayWindow via the
+  // `widget-action` event, so no per-widget wiring is needed here.
+  const ALACTRO_TOGGLE_WIDGETS = new Set([
+    "rate-meter",
+    "death-recap",
+    "campaign-notes",
+    "session-analytics",
+    "currency-trends",
+    "map-notes",
+    "whisper-log",
+  ]);
+  for (const w of config.widgets) {
+    if (ALACTRO_TOGGLE_WIDGETS.has(w.wmType) && w.toggleKey) {
+      actions.push({
+        shortcut: w.toggleKey,
+        action: { type: "trigger-event", target: w.wmType },
+        keepModKeys: true,
+      });
+    }
+  }
+
   for (const command of config.commands) {
     if (command.hotkey) {
       actions.push({
