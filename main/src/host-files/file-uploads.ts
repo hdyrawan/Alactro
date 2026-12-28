@@ -48,14 +48,23 @@ export function addFileUploadRoutes(server: Server) {
       return res.end();
     }
 
+    const MAX_UPLOAD_BYTES = 16_000_000;
     let contents = Buffer.alloc(0);
-    req.on("data", (chunk) => {
-      if (contents.length > 16_000_000) {
+    let aborted = false;
+    req.on("data", (chunk: Buffer) => {
+      if (aborted) return;
+      // Reject before appending, so the buffer can never exceed the cap by a
+      // whole chunk (prevents an unbounded disk-fill write).
+      if (contents.length + chunk.length > MAX_UPLOAD_BYTES) {
+        aborted = true;
+        res.statusCode = 413;
+        res.end();
         return req.destroy();
       }
       contents = Buffer.concat([contents, chunk]);
     });
     req.once("end", () => {
+      if (aborted) return;
       const hash = crypto.createHash("md5").update(contents).digest("hex");
       // Derive the name from the content hash plus a sanitised extension, so the
       // request URL can never influence the write path.
