@@ -4,6 +4,16 @@ import fs from "fs";
 import { app } from "electron";
 import type { Server } from "http";
 import { resolveWithin } from "./utils";
+import { isAllowedClient } from "../net-guard";
+
+const CONTENT_TYPES: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+};
 
 export function addFileUploadRoutes(server: Server) {
   const uploadsPath = path.join(app.getPath("userData"), "alactro-data", "files");
@@ -16,11 +26,27 @@ export function addFileUploadRoutes(server: Server) {
       res.statusCode = 403;
       return res.end();
     }
-    fs.createReadStream(absPath).pipe(res);
+    // Serve with an explicit, non-executable content-type and forbid MIME
+    // sniffing, so a stored .html/.svg can never run script on the app origin.
+    const ext = path.extname(absPath).toLowerCase();
+    res.setHeader("content-type", CONTENT_TYPES[ext] ?? "application/octet-stream");
+    res.setHeader("x-content-type-options", "nosniff");
+    const stream = fs.createReadStream(absPath);
+    stream.on("error", () => {
+      if (!res.headersSent) res.statusCode = 404;
+      res.end();
+    });
+    stream.pipe(res);
   });
 
   server.addListener("request", (req, res) => {
     if (req.method !== "POST" || !req.url?.startsWith("/uploads/")) return;
+
+    // Only our own loopback page may write uploads.
+    if (!isAllowedClient(req.headers.origin, req.socket.remoteAddress)) {
+      res.statusCode = 403;
+      return res.end();
+    }
 
     let contents = Buffer.alloc(0);
     req.on("data", (chunk) => {

@@ -8,6 +8,23 @@ import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
 
+/**
+ * Window-open handler that hands the OS only real web URLs. Blocking every
+ * other scheme stops a compromised page from invoking file:// or a custom
+ * protocol handler through shell.openExternal.
+ */
+function openExternalHttpOnly(details: { url: string }): { action: "deny" } {
+  try {
+    const { protocol } = new URL(details.url);
+    if (protocol === "https:" || protocol === "http:") {
+      void shell.openExternal(details.url);
+    }
+  } catch {
+    // malformed URL — open nothing
+  }
+  return { action: "deny" };
+}
+
 export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
@@ -65,13 +82,13 @@ export class OverlayWindow {
       "did-attach-webview",
       (_, webviewWebContents) => {
         webviewWebContents.on("before-input-event", this.handleExtraCommands);
+        // The embedded webview must obey the same scheme allowlist as the
+        // overlay itself when it tries to open an external URL.
+        webviewWebContents.setWindowOpenHandler(openExternalHttpOnly);
       },
     );
 
-    this.window.webContents.setWindowOpenHandler((details) => {
-      shell.openExternal(details.url);
-      return { action: "deny" };
-    });
+    this.window.webContents.setWindowOpenHandler(openExternalHttpOnly);
   }
 
   loadAppPage(port: number) {

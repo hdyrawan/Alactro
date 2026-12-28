@@ -9,6 +9,7 @@ import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { ConfigStore } from "./host-files/ConfigStore";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
 import { resolveWithin } from "./host-files/utils";
+import { isAllowedClient } from "./net-guard";
 import type { AppUpdater } from "./AppUpdater";
 import type { Logger } from "./RemoteLogger";
 
@@ -84,33 +85,11 @@ export const eventPipe = {
   sendEventTo,
 };
 
-/**
- * Only our own loopback-served page (overlay, "Open in Browser", dev server) or
- * a non-browser client (no Origin header) may open the event channel. Any other
- * origin — e.g. a website in the user's browser probing localhost — is rejected,
- * so it cannot drive the privileged IPC bus.
- */
-function isLoopbackOrigin(origin: string | undefined): boolean {
-  if (origin === undefined) return true;
-  let hostname: string;
-  try {
-    hostname = new URL(origin).hostname;
-  } catch {
-    return false;
-  }
-  return (
-    hostname === "127.0.0.1" ||
-    hostname === "localhost" ||
-    hostname === "[::1]" ||
-    hostname === "::1"
-  );
-}
-
 server.on("upgrade", (req, socket, head) => {
   if (req.url !== "/events") {
     return req.destroy();
   }
-  if (!isLoopbackOrigin(req.headers.origin)) {
+  if (!isAllowedClient(req.headers.origin, req.socket.remoteAddress)) {
     return socket.destroy();
   }
   websocketServer.handleUpgrade(req, socket, head, (ws) => {
@@ -127,8 +106,13 @@ export async function startServer(
   websocketServer.on("connection", (socket) => {
     lastActiveClient = socket;
     socket.on("message", (bytes) => {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string
-      const event = JSON.parse(bytes.toString("utf-8")) as IpcEvent;
+      let event: IpcEvent;
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        event = JSON.parse(bytes.toString("utf-8")) as IpcEvent;
+      } catch {
+        return; // ignore malformed frames instead of crashing the handler
+      }
       if (event.name === "CLIENT->MAIN::used-recently") {
         lastActiveClient = socket;
       }

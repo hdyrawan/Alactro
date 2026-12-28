@@ -3,6 +3,7 @@ import { app } from "electron";
 import { ServerEvents } from "../server";
 import { promises as fs, existsSync } from "fs";
 import { Logger } from "../RemoteLogger";
+import { resolveWithin } from "./utils";
 
 enum FileChannel {
   Item = "item",
@@ -95,7 +96,13 @@ export class FileWriter {
       if (!existsSync(this.uploadsPath)) {
         await fs.mkdir(this.uploadsPath, { recursive: true });
       }
-      const filePath = path.join(this.uploadsPath, name + ".csv");
+      // The session name arrives over the WS bus; confine the write to the
+      // output dir so a crafted name cannot traverse out and write elsewhere.
+      const filePath = resolveWithin(this.uploadsPath, name + ".csv");
+      if (!filePath) {
+        this.logger.write("error [FileWriter] Rejected unsafe session name.");
+        return;
+      }
       if (await this.openChannel(filePath, FileChannel.Item)) {
         this.writeLine(header, FileChannel.Item);
       }

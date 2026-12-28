@@ -1,6 +1,7 @@
 import type { Server } from "http";
 import { app, net, session } from "electron";
 import type { Logger } from "./RemoteLogger";
+import { isAllowedClient } from "./net-guard";
 
 const PROXY_HOSTS = [
   { host: "www.pathofexile.com", official: true },
@@ -24,6 +25,14 @@ export class HttpProxy {
   constructor(server: Server, logger: Logger) {
     server.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
+
+      // Same trust boundary as the WebSocket: only our own loopback page (or a
+      // non-browser loopback client) may use the proxy, so a website that found
+      // the port cannot ride the user's session cookies as a confused deputy.
+      if (!isAllowedClient(req.headers.origin, req.socket.remoteAddress)) {
+        return req.destroy();
+      }
+
       const host = req.url.split("/", 3)[2];
 
       const official = PROXY_HOSTS.find(
@@ -50,13 +59,25 @@ export class HttpProxy {
           ...req.headers,
           "user-agent": app.userAgentFallback,
         },
-        useSessionCookies: true,
+        // Only attach the user's real pathofexile.com session jar for official
+        // hosts; poe.ninja / poeprices / the fork API never need it, and this
+        // keeps POESESSID from riding requests to non-official hosts.
+        useSessionCookies: official,
         referrerPolicy: "no-referrer-when-downgrade",
       });
       proxyReq.addListener("response", (proxyRes) => {
         try {
           const resHeaders = { ...proxyRes.headers };
           delete resHeaders["content-encoding"];
+          // Never relay the upstream's CORS grant: otherwise a permissive
+          // Access-Control-Allow-Origin on an authenticated endpoint would let
+          // a foreign page read the proxied (cookie'd) response.
+          for (const key in resHeaders) {
+            if (key.toLowerCase().startsWith("access-control-")) {
+              // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+              delete resHeaders[key];
+            }
+          }
           res.writeHead(
             proxyRes.statusCode,
             proxyRes.statusMessage,
