@@ -182,11 +182,12 @@ export interface Config {
     sessionAnalytics: boolean;
     currencyTrends: boolean;
     pobUpgrade: boolean;
+    mapNotes: boolean;
   };
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 44,
+  configVersion: 45,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -291,6 +292,7 @@ export const defaultConfig = (): Config => ({
     sessionAnalytics: false, // reads Client.txt; opt-in
     currencyTrends: true,
     pobUpgrade: true,
+    mapNotes: false, // surfaces your own per-area notes from Client.txt; opt-in
   },
 });
 
@@ -829,6 +831,15 @@ function upgradeConfig(_config: Config): Config {
       ...(config as unknown as Config).features,
     };
     config.configVersion = 44;
+  }
+
+  if (config.configVersion < 45) {
+    // Alactro: add Map Notes widget toggle (opt-in, reads Client.txt zones)
+    (config as unknown as Config).features = {
+      ...defaultConfig().features,
+      ...(config as unknown as Config).features,
+    };
+    config.configVersion = 45;
   }
 
   /* eslint-enable */

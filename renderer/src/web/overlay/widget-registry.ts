@@ -19,6 +19,7 @@ import WidgetDeathRecap from "./death-recap/WidgetDeathRecap.vue";
 import WidgetCampaignNotes from "./campaign-notes/WidgetCampaignNotes.vue";
 import WidgetSessionAnalytics from "./session-analytics/WidgetSessionAnalytics.vue";
 import WidgetCurrencyTrends from "./currency-trends/WidgetCurrencyTrends.vue";
+import WidgetMapNotes from "./map-notes/WidgetMapNotes.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
 
@@ -51,3 +52,4 @@ registry.widgets.push(WidgetDeathRecap as unknown as WidgetComponent);
 registry.widgets.push(WidgetCampaignNotes as unknown as WidgetComponent);
 registry.widgets.push(WidgetSessionAnalytics as unknown as WidgetComponent);
 registry.widgets.push(WidgetCurrencyTrends as unknown as WidgetComponent);
+registry.widgets.push(WidgetMapNotes as unknown as WidgetComponent);
