@@ -43,9 +43,14 @@ describe("isAllowedClient", () => {
     expect(isAllowedClient(undefined, "192.168.1.50")).toBe(false);
     expect(isAllowedClient(undefined, undefined)).toBe(false);
   });
-  it("allows a loopback Origin regardless of address shape, denies foreign", () => {
+  it("allows a loopback Origin from a loopback peer, denies foreign", () => {
     expect(isAllowedClient("http://localhost:1", "127.0.0.1")).toBe(true);
     // A browser page always sends Origin; a foreign one is denied even from loopback.
     expect(isAllowedClient("https://evil.example", "127.0.0.1")).toBe(false);
+  });
+  it("denies a forged loopback Origin from a non-loopback peer", () => {
+    // The whole point: a LAN/VPN host under --listen cannot spoof its way in.
+    expect(isAllowedClient("http://localhost", "192.168.1.50")).toBe(false);
+    expect(isAllowedClient("http://127.0.0.1", "10.0.0.9")).toBe(false);
   });
 });

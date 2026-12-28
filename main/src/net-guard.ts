@@ -32,15 +32,18 @@ export function isLoopbackOrigin(origin: string | undefined): boolean {
 }
 
 /**
- * Who may open the privileged channel. A browser always sends Origin, so a
- * missing Origin means a non-browser local client — but only trust that when
- * the peer is actually on loopback, otherwise `--listen=0.0.0.0` would let any
- * host on the LAN/VPN drive the bus with a header-less request.
+ * Who may open the privileged channel. The peer must always be on loopback:
+ * the overlay page and "Open in Browser" are loopback-served, so a legitimate
+ * client's kernel peer address is never remote. This holds even under
+ * `--listen=0.0.0.0`, so a LAN/VPN host cannot drive the bus — not with a
+ * header-less request, and not by forging `Origin: http://localhost` either.
+ * When a browser is involved (Origin present) the origin must also be loopback.
  */
 export function isAllowedClient(
   origin: string | undefined,
   remoteAddress: string | undefined,
 ): boolean {
-  if (origin === undefined) return isLoopbackAddress(remoteAddress);
+  if (!isLoopbackAddress(remoteAddress)) return false;
+  if (origin === undefined) return true;
   return isLoopbackOrigin(origin);
 }
