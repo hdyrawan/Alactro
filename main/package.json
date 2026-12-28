@@ -54,6 +54,10 @@
     "eslint-plugin-promise": "^6.0.0"
   },
   "overrides": {
-    "yauzl": "^3.3.1"
+    "yauzl": "^3.3.1",
+    "tar": "^8.2.3",
+    "minimatch": "^11.0.28",
+    "semver": "^7.8.6",
+    "brace-expansion": "^1.1.22"
   }
 }
